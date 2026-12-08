@@ -18,7 +18,7 @@ $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 # ======================= الإعدادات =======================
-$Version           = 'v3.1'
+$Version           = 'v3.2'
 $IncludeDoubtful   = $false   # true = اقبل الأسهم "المشكوك فيها" شرعياً
 $DailyDays         = 5        # عدد الجلسات اللي يتعرض تغيرها اليومي (أسبوع تداول = 5)
 $MaxDailyMove      = 21       # أقصى تغير يومي ممكن % (حد البورصة ±20%) - أكبر منه = سعر غلط أو أسهم مجانية/تجزئة
@@ -131,6 +131,75 @@ function Get-Momentum($t) {
     [pscustomobject]@{ score = [Math]::Round($score, 0); label = $label; breakout = [bool]$breakout; rv = Get-Round $rv 2; parts = @($parts) }
 }
 
+# ------------------------------------------------------------------
+# الترتيب الفني قصير الأجل (v3.2): من يوم لأسبوع
+# مبني على اللي ظهر في بيانات البورصة (22/11 - 8/12): السهم اللي نزل وبقى متشبع بيعياً كان بيعلى أكتر
+# في اليوم والأسبوع اللي بعده، واللي طلع جامد كان بيرجع. فالدرجة بتدوّر على: تراجع/تشبع بيعي (40)
+# + بداية ارتداد (20) + فلوس داخلة (15) + سيولة تسمح بالتداول (15) + ترند أكبر مش منهار (10)، وخصم للسهم الممتد
+# ------------------------------------------------------------------
+$ShortCols = @('RSI', 'RSI[1]', 'Stoch.K', 'Stoch.D', 'W.R', 'CCI20', 'BB.upper', 'BB.lower', 'Perf.W', 'Perf.3M',
+    'MACD.macd', 'MACD.signal', 'MACD.macd[1]', 'MACD.signal[1]', 'ChaikinMoneyFlow', 'MoneyFlow', 'EMA200', 'ATR',
+    'Pivot.M.Classic.S1', 'Pivot.M.Classic.R1', 'change')
+function Get-ShortTerm($t, $traded) {
+    $n = { param($k) $v = $t[$k]; if ($null -eq $v) { $null } else { [double]$v } }
+    $close = & $n 'close'; if (-not $close) { return $null }
+    $parts = New-Object System.Collections.ArrayList
+    $add = { param($name, $pts, $max, $detail) [void]$parts.Add([pscustomobject]@{ name = $name; pts = [Math]::Round([Math]::Max(0, $pts), 1); max = $max; detail = $detail }) }
+    $rsi = & $n 'RSI'; $rsi1 = & $n 'RSI[1]'; $pw = & $n 'Perf.W'; $chg = & $n 'change'
+
+    # 1) تراجع وتشبع بيعي (40): RSI واطي، نزول الأسبوع، Williams %R و Stochastic و CCI في منطقة التشبع، وقرب الحد السفلي لبولينجر
+    $p = 0.0
+    if ($null -ne $rsi) { $p += $(if ($rsi -lt 30) { 14 } elseif ($rsi -lt 40) { 12 } elseif ($rsi -lt 50) { 8 } elseif ($rsi -lt 60) { 4 } elseif ($rsi -lt 70) { 1 } else { 0 }) }
+    if ($null -ne $pw) { $p += $(if ($pw -le -8) { 10 } elseif ($pw -le -4) { 9 } elseif ($pw -le -1) { 6 } elseif ($pw -lt 2) { 3 } else { 0 }) }
+    $wr = & $n 'W.R'; if ($null -ne $wr) { $p += $(if ($wr -lt -80) { 5 } elseif ($wr -lt -60) { 3 } else { 0 }) }
+    $sk = & $n 'Stoch.K'; if ($null -ne $sk) { $p += $(if ($sk -lt 20) { 4 } elseif ($sk -lt 35) { 2 } else { 0 }) }
+    $cci = & $n 'CCI20'; if ($null -ne $cci) { $p += $(if ($cci -lt -100) { 3 } elseif ($cci -lt -50) { 1.5 } else { 0 }) }
+    $bu = & $n 'BB.upper'; $bl = & $n 'BB.lower'; $bbPos = $null
+    if ($bu -and $bl -and $bu -gt $bl) { $bbPos = ($close - $bl) / ($bu - $bl); $p += $(if ($bbPos -lt 0.15) { 4 } elseif ($bbPos -lt 0.35) { 2.5 } elseif ($bbPos -lt 0.5) { 1 } else { 0 }) }
+    & $add 'تراجع وتشبع بيعي' ([Math]::Min(40, $p)) 40 ('RSI {0} · الأسبوع {1} · بولينجر {2}' -f $(if ($null -ne $rsi) { $rsi.ToString('0', $Inv) } else { '—' }), $(if ($null -ne $pw) { $pw.ToString('+0.0;-0.0', $Inv) + '%' } else { '—' }), $(if ($null -ne $bbPos) { ($bbPos * 100).ToString('0', $Inv) + '% من النطاق' } else { '—' }))
+
+    # 2) بداية ارتداد (20): RSI بيطلع، هيستوجرام MACD بيتحسن، Stochastic %K فوق %D، والسهم أخضر النهارده (من غير ما يكون طار)
+    $p = 0.0
+    if ($null -ne $rsi -and $null -ne $rsi1 -and $rsi -gt $rsi1) { $p += 6 }
+    $m = & $n 'MACD.macd'; $s = & $n 'MACD.signal'; $m1 = & $n 'MACD.macd[1]'; $s1 = & $n 'MACD.signal[1]'
+    $macdUp = ($null -ne $m -and $null -ne $s -and $null -ne $m1 -and $null -ne $s1) -and (($m - $s) -gt ($m1 - $s1)); if ($macdUp) { $p += 5 }
+    $sd = & $n 'Stoch.D'; if ($null -ne $sk -and $null -ne $sd -and $sk -gt $sd) { $p += 4 }
+    if ($null -ne $chg) { $p += $(if ($chg -gt 0 -and $chg -le 4) { 5 } elseif ($chg -gt 4 -and $chg -le 8) { 2 } else { 0 }) }
+    & $add 'بداية ارتداد' $p 20 ('RSI {0} · MACD {1} · النهارده {2}' -f $(if ($null -ne $rsi -and $null -ne $rsi1) { $(if ($rsi -gt $rsi1) { 'بيطلع' } else { 'بينزل' }) } else { '—' }), $(if ($macdUp) { 'بيتحسن' } else { 'لسه بيضعف' }), $(if ($null -ne $chg) { $chg.ToString('+0.0;-0.0', $Inv) + '%' } else { '—' }))
+
+    # 3) فلوس داخلة وقت التراجع (15): CMF موجب = تجميع، و MFI مش متشبع
+    $cmf = & $n 'ChaikinMoneyFlow'; $mfi = & $n 'MoneyFlow'
+    $p = $(if ($null -ne $cmf) { (Get-Clamp (($cmf + 0.05) / 0.25) 0 1) * 9 } else { 0 }) + $(if ($null -eq $mfi) { 0 } elseif ($mfi -lt 20) { 6 } elseif ($mfi -lt 50) { 5 } elseif ($mfi -lt 70) { 3 } else { 0 })
+    & $add 'فلوس داخلة (CMF + MFI)' $p 15 ('CMF {0} · MFI {1}' -f $(if ($null -ne $cmf) { $cmf.ToString('0.00', $Inv) } else { '—' }), $(if ($null -ne $mfi) { $mfi.ToString('0', $Inv) } else { '—' }))
+
+    # 4) سيولة (15): التداول القصير محتاج سهم بيتباع ويتشرى بسهولة
+    $p = if ($traded -gt 0) { (Get-Clamp (([Math]::Log10($traded) - 5.5) / 2.5) 0 1) * 15 } else { 0 }
+    & $add 'سيولة' $p 15 $(if ($traded -gt 0) { 'متوسط التداول {0:N1} مليون ج/يوم' -f ($traded / 1e6) } else { '—' })
+
+    # 5) الترند الأكبر (10): التراجع جوه ترند صاعد أأمن من سهم منهار
+    $e200 = & $n 'EMA200'; $p3 = & $n 'Perf.3M'
+    $p = $(if ($e200 -and $close -gt $e200) { 6 } else { 0 }) + $(if ($null -ne $p3 -and $p3 -gt 0) { 4 } else { 0 })
+    & $add 'الترند الأكبر' $p 10 ('السعر {0} EMA200 · 3 شهور {1}' -f $(if ($e200) { $(if ($close -gt $e200) { 'فوق' } else { 'تحت' }) } else { '—' }), $(if ($null -ne $p3) { $p3.ToString('+0.0;-0.0', $Inv) + '%' } else { '—' }))
+
+    $score = 0.0; foreach ($x in $parts) { $score += $x.pts }
+    # خصم الامتداد: سهم طلع جامد ومتشبع شرائياً غالباً بيرجع على المدى القصير
+    $pen = 0; if ($null -ne $rsi -and $rsi -gt 75) { $pen += 10 }; if ($null -ne $pw -and $pw -gt 12) { $pen += 10 }; if ($null -ne $chg -and $chg -gt 9) { $pen += 5 }
+    $score = [Math]::Max(0, [Math]::Min(100, $score - $pen))
+    $atr = & $n 'ATR'
+    [pscustomobject]@{
+        score = [Math]::Round($score, 0); penalty = $pen
+        label = $(if ($score -ge 70) { 'strong' } elseif ($score -ge 58) { 'pos' } elseif ($score -ge 45) { 'neutral' } else { 'weak' })
+        support = Get-Round (& $n 'Pivot.M.Classic.S1') 3; resistance = Get-Round (& $n 'Pivot.M.Classic.R1') 3
+        atrPct = $(if ($atr -and $close) { [Math]::Round($atr / $close * 100, 1) } else { $null })
+        rsi = Get-Round $rsi 0; perfW = Get-Round $pw 1; parts = @($parts)
+    }
+}
+# ترتيب الأسهم بالدرجة الفنية القصيرة (1 = أحسن فرصة)
+function Set-ShortRanks($stocks) {
+    $i = 0
+    foreach ($s in @($stocks | Where-Object { $_.short } | Sort-Object @{ e = { $_.short.score }; Descending = $true }, @{ e = { $_.symbol }; Descending = $false })) { $i++; $s.short | Add-Member rank $i -Force }
+}
+
 $DataFile = Join-Path $Root 'data.js'
 
 # ------------------------------------------------------------------
@@ -185,7 +254,7 @@ if ($PricesOnly) {
     Set-Status 10 'تحميل الأسعار الحالية من TradingView...'
     $raw = [IO.File]::ReadAllText($DataFile, $Utf8).Trim()
     $data = ($raw -replace '^window\.EGX_DATA\s*=\s*', '' -replace ';\s*$', '') | ConvertFrom-Json
-    $pxCols = @('name', 'close', 'change', 'time') + $MomCols
+    $pxCols = @(@('name', 'close', 'change', 'time') + $MomCols + $ShortCols | Select-Object -Unique)
     $body = @{ filter = @(@{ left = 'type'; operation = 'equal'; right = 'stock' }); columns = $pxCols; range = @(0, 1000) } | ConvertTo-Json -Depth 5
     $tvp = Invoke-RestMethod -Uri 'https://scanner.tradingview.com/egypt/scan' -Method Post -Body $body -ContentType 'application/json' -UserAgent $UA -TimeoutSec 60
     $px = @{}; $pxT = @{}
@@ -207,6 +276,9 @@ if ($PricesOnly) {
             $s.price = Get-Round $d[1] 3; $s.change = Get-Round $d[2] 2; $n++
             if ((& $dOf $d[3]) -eq $tvDate) { $todayPct = Get-Round $d[2] 2 }   # سهم ما اتداولش النهارده = —
             $s | Add-Member momentum (Get-Momentum $pxT[$s.symbol]) -Force    # الزخم بيتحدث مع الأسعار
+            $prevSR = $s.short.rank
+            $s | Add-Member short (Get-ShortTerm $pxT[$s.symbol] $s.tradedValue) -Force   # والترتيب الفني القصير كمان
+            if ($s.short) { $s.short | Add-Member prevRank $prevSR -Force }
         }
         # بالـ index مش بالـ pipeline، عشان الأيام الفاضية (null) ما تتشالش وتلخبط الأعمدة
         $old = @($s.daily); $nd = New-Object System.Collections.Generic.List[object]
@@ -219,6 +291,7 @@ if ($PricesOnly) {
             $s.daily = $nd.ToArray()
         }
     }
+    Set-ShortRanks $data.stocks
     if ($newDay) { Write-Log "  جلسة جديدة ($tvDate) اتضافت للتغير اليومي" }
     Set-Status 80 'حفظ الأسعار والزخم...'
     if ($data.purif) { foreach ($p in $data.purif.PSObject.Properties) { $d = $px[$p.Name]; if ($d -and $null -ne $d[1]) { $p.Value.price = Get-Round $d[1] 3 } } }
@@ -697,6 +770,7 @@ foreach ($sym in $kept) {
                 debtCap = $fv.debtCap; nextEarnings = $fv.nextEarnings; url = $fv.url; date = $fv.fetched } } else { $null })
         tech = $tech
         momentum = Get-Momentum $t
+        short = Get-ShortTerm $t $traded
         scores = [pscustomobject]@{ tech = $tech.score; value = Get-Round $valueScore 1; quality = Get-Round $qualityScore 1; liquidity = Get-Round $liqScore 1 }
         score = Get-Round $final 1
     }
@@ -714,6 +788,14 @@ foreach ($g in ($results | Group-Object sector)) {
     $j = 1; foreach ($r in ($g.Group | Sort-Object score -Descending)) { $r | Add-Member sectorRank $j; $j++ }
 }
 Save-JsonFile $newRanks $prevRanksFile
+
+# الترتيب الفني القصير + تغيره من آخر تحديث كامل
+Set-ShortRanks $results
+$shortRanksFile = Join-Path $Cache 'last_short_ranks.json'
+$prevShort = @{}; $psr = Read-JsonFile $shortRanksFile; if ($psr) { foreach ($p in $psr.PSObject.Properties) { $prevShort[$p.Name] = [int]$p.Value } }
+$newShort = @{}
+foreach ($r in $results) { if ($r.short) { $r.short | Add-Member prevRank $(if ($prevShort.ContainsKey($r.symbol)) { $prevShort[$r.symbol] } else { $null }) -Force; $newShort[$r.symbol] = $r.short.rank } }
+Save-JsonFile $newShort $shortRanksFile
 
 # ------------------------------------------------------------------
 # 5a) التوقع مقابل الفعلي (v3.1): ترتيب البرنامج في آخر يوم قبل الجلسة
@@ -826,6 +908,19 @@ $mToday = @{}; foreach ($r in $results) { if ($r.momentum) { $mToday[$r.symbol] 
 if ($mToday.Count) { $momSnaps[$today] = $mToday }
 $momEval = @(Update-Eval $momSnaps $momEvalFile $true 'مقارنة الزخم')
 Save-Snaps $momSnaps $momSnapFile
+
+# ------------------------------------------------------------------
+# 5c) مقارنة فني (v3.2): الترتيب الفني القصير امبارح مقابل الترتيب الفعلي لمكاسب النهارده
+#     (التاريخ بيبدأ من أول تحديث بـ v3.2، لأن الدرجة دي جديدة)
+# ------------------------------------------------------------------
+$techSnapFile = Join-Path $Cache 'short_snapshots.json'; $techEvalFile = Join-Path $Cache 'short_eval.json'
+$techSnaps = @{}
+$tsf = Read-JsonFile $techSnapFile
+if ($tsf) { foreach ($p in $tsf.PSObject.Properties) { $m = @{}; foreach ($q in $p.Value.PSObject.Properties) { $m[$q.Name] = [double]$q.Value }; $techSnaps[$p.Name] = $m } }
+$tToday = @{}; foreach ($r in $results) { if ($r.short) { $tToday[$r.symbol] = [double]$r.short.score } }
+if ($tToday.Count) { $techSnaps[$today] = $tToday }
+$techEval = @(Update-Eval $techSnaps $techEvalFile $true 'مقارنة فني')
+Save-Snaps $techSnaps $techSnapFile
 
 # ------------------------------------------------------------------
 # 5b) الأخبار: TradingView (إنجليزي) + Google News (عربي) لكل سهم متوافق
@@ -1104,6 +1199,7 @@ $out = [pscustomobject]@{
     news = $newsOut
     rankEval = $rankEval
     momEval = $momEval
+    techEval = $techEval
     newsFetchedAt = $lastNewsFetch
     errors = @($Errors)
 }

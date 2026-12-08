@@ -155,7 +155,7 @@ h1 span{color:var(--accent)}
 <div class="wrap">
   <header>
     <div>
-      <h1 dir="ltr" style="text-align:right"><span>WS</span> Stock Analyzer <span class="ver">v3.1</span></h1>
+      <h1 dir="ltr" style="text-align:right"><span>WS</span> Stock Analyzer <span class="ver">v3.2</span></h1>
       <div class="sub">الأسهم الحلال · البورصة المصرية</div>
       <div class="sub" id="meta">جاري التحميل...</div>
     </div>
@@ -175,6 +175,7 @@ h1 span{color:var(--accent)}
 
   <div class="tabs" id="tabs">
     <button class="tab on" data-t="rank">🏆 الترتيب العام</button>
+    <button class="tab" data-t="short">📈 الترتيب الفني</button>
     <button class="tab" data-t="sector">🗂️ حسب القطاع</button>
     <button class="tab" data-t="excluded">⛔ المستبعدة شرعياً</button>
     <button class="tab" data-t="method">ℹ️ طريقة التقييم</button>
@@ -182,8 +183,8 @@ h1 span{color:var(--accent)}
     <button class="tab" data-t="purif">🧮 نسب التطهير</button>
     <button class="tab" data-t="eval">📊 مقارنة</button>
     <button class="tab" data-t="evalmom">⚡ مقارنة زخم</button>
+    <button class="tab" data-t="evaltech">🎯 مقارنة فني</button>
     <button class="tab" data-t="mine">💼 أسهمي</button>
-    <button class="tab" data-t="picks">🎯 توصيات</button>
   </div>
 
   <div class="filters" id="filters">
@@ -263,10 +264,10 @@ function render(){
   const secs = [...new Set(D.stocks.map(s=>s.sector))].sort((a,b)=>a.localeCompare(b,'ar'));
   sel.innerHTML = '<option value="">كل القطاعات</option>' + secs.map(s=>`<option ${s===cur?'selected':''}>${esc(s)}</option>`).join('');
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
-  $('#filters').style.display = (tab === 'method' || tab === 'purif' || tab === 'eval' || tab === 'evalmom' || tab === 'mine' || tab === 'picks') ? 'none' : 'flex';
+  $('#filters').style.display = (tab === 'method' || tab === 'purif' || tab === 'eval' || tab === 'evalmom' || tab === 'evaltech' || tab === 'mine') ? 'none' : 'flex';
   if (!document.querySelector(`.tab[data-t="${tab}"]`)) tab = 'rank';   // تاب اتشال (زي تغير المراكز)
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
-  (({rank:renderRank, sector:renderSectors, excluded:renderExcluded, method:renderMethod, news:renderNews, purif:renderPurif, eval:() => renderEval('rank'), evalmom:() => renderEval('mom'), mine:renderMine, picks:renderPicks})[tab] || renderRank)();
+  (({rank:renderRank, sector:renderSectors, excluded:renderExcluded, method:renderMethod, news:renderNews, purif:renderPurif, eval:() => renderEval('rank'), evalmom:() => renderEval('mom'), evaltech:() => renderEval('tech'), short:renderShort, mine:renderMine})[tab] || renderRank)();
 }
 
 function filtered(){
@@ -598,9 +599,15 @@ const rhoLbl = r => r >= 0.3 ? ['توافق جيد','pos'] : r >= 0.1 ? ['توا
 const signed = (v, d = 2) => v == null ? '—' : `<span class="${v > 0 ? 'pos' : v < 0 ? 'neg' : 'mut'}">${v > 0 ? '+' : ''}${fmt(v, d)}</span>`;
 // kind: 'rank' = تاب مقارنة (الترتيب العام)، 'mom' = تاب مقارنة زخم (ترتيب درجة زخم الشراء)
 function renderEval(kind = 'rank'){
-  const raw = M_ => (M_ ? D.momEval : D.rankEval), M = kind === 'mom', r0 = raw(M);
+  // kind 'tech' (v3.2) = تاب مقارنة فني: الترتيب الفني القصير امبارح مقابل مكاسب النهارده
+  const T = kind === 'tech', M = kind === 'mom' || T, r0 = T ? D.techEval : kind === 'mom' ? D.momEval : D.rankEval;
   const E = Array.isArray(r0) ? r0 : (r0 ? [r0] : []);   // يوم واحد ممكن ييجي عنصر مش قائمة
-  const L = M
+  const vHead = T ? 'الدرجة الفنية امبارح' : 'زخم امبارح';
+  const L = T
+    ? {mine:'الترتيب الفني', my10:'أعلى 10 فني', last10:'أقل 10 فني', basis:'الترتيب الفني يوم', star:'من أعلى 10 في الترتيب الفني امبارح', diff:'الترتيب الفني', better:'كسب أحسن من ترتيبه الفني', worse:'أقل',
+       empty:'لسه مفيش مقارنة فني. الترتيب الفني جديد في v3.2، فأول مقارنة هتظهر بعد التحديث الكامل لتاني يوم تداول: ترتيب امبارح الفني مقابل مكاسب النهارده.',
+       about:'الترتيب الفني معمول للمدى القصير (من يوم لأسبوع)، فالمقارنة دي هي اختباره المباشر. سبيرمان من −1 لـ +1: الموجب يعني الأسهم اللي كانت فوق في الترتيب الفني امبارح كسبت أكتر النهارده. احكم على المتوسط بعد أسابيع، مش على يوم واحد، وقارنه بتاب "مقارنة" (الترتيب العام).'}
+    : M
     ? {mine:'ترتيب الزخم', my10:'أعلى 10 زخم', last10:'أقل 10 زخم', basis:'ترتيب الزخم يوم', star:'من أعلى 10 في الزخم امبارح', diff:'ترتيب الزخم', better:'كسب أحسن من ترتيب زخمه', worse:'أقل',
        empty:'لسه مفيش مقارنة زخم. أول مقارنة هتظهر بعد تحديث الساعة 2:45 النهارده: زخم امبارح مقابل مكاسب النهارده، وبعدها بتتحدث آخر كل يوم تداول.',
        about:'سبيرمان من −1 لـ +1: +1 يعني الأسهم اللي زخمها كان أعلى امبارح هي اللي كسبت أكتر النهارده بنفس الترتيب، و 0 يعني الزخم ما قالش حاجة عن اليوم اللي بعده. زخم الشراء معمول عشان يقيس قوة الشراء على المدى القصير، فالمقارنة دي هي اختباره الحقيقي. احكم على المتوسط بعد أيام كتير، مش على يوم واحد.'}
@@ -627,7 +634,7 @@ function renderEval(kind = 'rank'){
     <div class="kpi"><div class="l">${L.my10} في الفعلي</div><div class="v">${e.top10InTop10} <small>في أعلى 10</small></div><div class="mut" style="font-size:12.5px">${e.top10InTopHalf} من 10 في النص الأعلى</div></div>
   </div>
   <div class="card scroll" style="max-height:70vh"><table class="tbl"><thead><tr>
-    <th>الترتيب الفعلي</th><th>السهم</th><th>المكسب</th>${M ? '<th>زخم امبارح</th>' : ''}<th>${L.mine}</th><th>الفرق</th>
+    <th>الترتيب الفعلي</th><th>السهم</th><th>المكسب</th>${M ? `<th>${vHead}</th>` : ''}<th>${L.mine}</th><th>الفرق</th>
   </tr></thead><tbody>${rows.map(r => { const d = r.p - r.a; return `<tr class="row ${r.p <= 10 ? 'picked' : ''}" onclick="openDrawer('${r.s}')" title="${r.p <= 10 ? L.star : ''}">
     <td><span class="rk" style="color:var(--text)">#${r.a}</span></td>
     <td><div class="sym">${r.s}${r.p <= 10 ? ' <span class="chg pos">★</span>' : ''}</div><div class="nm">${esc(names[r.s] || '')}</div></td>
@@ -733,67 +740,54 @@ function renderMine(){
   <p class="note">الربح/الخسارة محسوبة على سعر آخر تحديث، من غير عمولات. السهم اللي "مش في التحليل" يعني مستبعد شرعياً أو مش مدرج في الفحص، وسعره من بيانات الفحص الشرعي. دوس على أي سهم عشان تشوف تحليله.</p>`;
 }
 
-// ---------- توصيات (v3.2): الأسهم القوية + منطقة الدخول + الهدف + الخروج (وقف الخسارة) ----------
-// المستويات محسوبة من: الدعم والمقاومة (Pivot شهري S1/R1) و ATR (متوسط الحركة اليومية) والقيمة العادلة/هدف المحللين
-let pkMin = 'b', pkOnlyIn = false;
-try { pkMin = localStorage.getItem('egx-pk-min') || 'b'; pkOnlyIn = localStorage.getItem('egx-pk-in') === '1'; } catch(e){}
-function setPk(k, v){ if (k === 'min') pkMin = v; else pkOnlyIn = v; try { localStorage.setItem('egx-pk-min', pkMin); localStorage.setItem('egx-pk-in', pkOnlyIn ? '1' : '0'); } catch(e){} render(); }
-function tradePlan(s){
-  const p = s.price, t = s.tech || {}, a = t.atr, S1 = t.support, R1 = t.resistance, rsi = t.rsi;
-  if (!p || !a) return null;
-  let lo, hi, note = '', broke = false;
-  if (S1 != null && S1 < p && p - S1 <= 2 * a) { lo = S1; hi = Math.min(p, S1 + a); note = 'قريب من الدعم'; }
-  else if (S1 != null && S1 >= p) { lo = p - a; hi = p; broke = true; note = 'السعر تحت الدعم الشهري'; }
-  else if (rsi != null && rsi >= 65) { lo = p - 1.5 * a; hi = p - 0.5 * a; note = 'السهم طالع جامد (RSI عالي) — الأفضل تستنى تصحيح'; }
-  else { lo = p - a; hi = p; note = 'فوق الدعم بمسافة — دخول على مراحل'; }
-  const stop = lo - 1.2 * a;
-  const t1 = R1 != null && R1 > p + 0.5 * a ? R1 : p + 2 * a, t1Src = R1 != null && R1 > p + 0.5 * a ? 'المقاومة الشهرية' : 'فني (2×ATR)';
-  const fund = Math.max(s.fair?.value || 0, s.fair?.analyst || 0);
-  const t2 = fund > t1 + 0.5 * a ? fund : t1 + 2 * a, t2Src = fund > t1 + 0.5 * a ? (fund === s.fair?.analyst ? 'هدف المحللين' : 'القيمة العادلة') : 'فني (امتداد)';
-  const mid = (lo + hi) / 2, rr = mid > stop ? (t1 - mid) / (mid - stop) : null;
-  const st = broke ? ['⚠ تحت الدعم', 'p-a', 'استنى السهم يرجع فوق الدعم الشهري قبل ما تدخل'] :
-    p <= hi + 1e-9 ? ['✅ في منطقة الدخول', 'p-sb', ''] : p <= hi + a ? ['🟡 قريب', 'p-w', 'استنى نزول بسيط لمنطقة الدخول'] : ['⏳ استنى تصحيح', 'p-n', 'السعر بعيد عن منطقة الدخول'];
-  return { lo, hi, stop, t1, t1Src, t2, t2Src, rr, st, note, inZone: !broke && p <= hi + 1e-9 };
-}
-function renderPicks(){
-  const min = pkMin === 'sb' ? 70 : 60;
-  const all = D.stocks.filter(s => s.score >= min && ['compliant', 'no_loans'].includes(s.shariah?.verdict))
-    .map(s => ({ s, t: tradePlan(s) })).filter(r => r.t);
-  const rows = all.filter(r => !pkOnlyIn || r.t.inZone).sort((a, b) => b.s.score - a.s.score);
-  const nIn = all.filter(r => r.t.inZone).length;
-  const d = v => v < 10 ? 3 : 2, px = v => fmt(v, d(v));
-  const up = (v, p) => `<span class="chg ${v >= p ? 'pos' : 'neg'}">${v >= p ? '+' : ''}${fmt((v / p - 1) * 100, 1)}%</span>`;
-  const head = `<div class="card box" style="margin-bottom:12px">
-    <h4>🎯 توصيات — الأسهم القوية ومناطق الدخول والخروج</h4>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0">
-      <select onchange="setPk('min',this.value)" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:7px 10px;font:inherit">
-        <option value="b" ${pkMin === 'b' ? 'selected' : ''}>شراء + شراء قوي (الدرجة ≥ 60)</option>
-        <option value="sb" ${pkMin === 'sb' ? 'selected' : ''}>شراء قوي بس (الدرجة ≥ 70)</option></select>
-      <label class="note" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" ${pkOnlyIn ? 'checked' : ''} onchange="setPk('in',this.checked)"> اللي في منطقة الدخول دلوقتي بس</label>
-      <span class="note" style="margin:0">${all.length} سهم قوي · <b class="pos">${nIn}</b> في منطقة الدخول</span>
-    </div></div>`;
-  if (!rows.length) { $('#view').innerHTML = head + '<div class="card empty">مفيش أسهم مطابقة دلوقتي.</div>'; return; }
-  $('#view').innerHTML = head + `<div class="card scroll"><table class="tbl"><thead><tr>
-    <th>#</th><th>السهم</th><th>السعر</th><th>الدرجة</th><th>التوصية</th><th>زخم الشراء</th><th>الحالة</th>
-    <th>منطقة الدخول</th><th>الهدف الأول</th><th>الهدف الثاني</th><th>الخروج (وقف الخسارة)</th><th>العائد / المخاطرة</th>
-  </tr></thead><tbody>${rows.map(({ s, t }) => { const [sc, sl] = signal(s.score); return `<tr class="row" onclick="openDrawer('${s.symbol}')">
-    <td><span class="rk">${s.rank}</span></td>
+// ---------- الترتيب الفني (v3.2): قصير الأجل، من يوم لأسبوع ----------
+const shortLbl = {strong:['فرصة قوية','p-sb'], pos:['فرصة','p-b'], neutral:['محايد','p-n'], weak:['ضعيف','p-a']};
+const shortPill = st => { if (!st) return '<span class="mut">—</span>'; const [l,c] = st.penalty > 0 && st.label === 'weak' ? ['ممتد ⚠','p-w'] : (shortLbl[st.label] || shortLbl.neutral); return `<span class="pill ${c}">${l}</span>`; };
+const shortScore = st => st ? `<span class="score" style="background:${scoreColor(st.score >= 70 ? 75 : st.score >= 58 ? 62 : st.score >= 45 ? 50 : 30)}">${fmt(st.score,0)}</span>` : '—';
+const shortMove = st => { if (!st || st.prevRank == null || st.rank == null) return ''; const d = st.prevRank - st.rank; return d === 0 ? '' : `<span class="chg ${d>0?'pos':'neg'}">${d>0?'▲':'▼'}${Math.abs(d)}</span>`; };
+let shortSort = 'rank', shortDir = 1;
+function shortSortBy(k){ if (shortSort === k) shortDir *= -1; else { shortSort = k; shortDir = (k==='rank'||k==='symbol'||k==='grank') ? 1 : -1; } render(); }
+function renderShort(){
+  const G = {rank:s=>s.short?.rank ?? 9999, symbol:s=>s.symbol, price:s=>s.price, change:s=>s.change ?? -999, week:s=>s.short?.perfW ?? -999, rsi:s=>s.short?.rsi ?? 999,
+             atr:s=>s.short?.atrPct ?? -1, score:s=>s.short?.score ?? -1, grank:s=>s.rank, mom:s=>s.momentum?.score ?? -1};
+  const g = G[shortSort];
+  const rows = filtered().filter(s => s.short).sort((a,b)=>{ const x=g(a), y=g(b); return (typeof x==='string' ? x.localeCompare(y,'ar') : x-y) * shortDir; });
+  const all = D.stocks.filter(s => s.short);
+  if (!all.length) { $('#view').innerHTML = '<div class="card empty">الترتيب الفني جديد في v3.2 — هيظهر بعد أول تحديث للبرنامج بالنسخة دي.</div>'; return; }
+  const th = (k,l,c='') => `<th class="${c}" onclick="shortSortBy('${k}')">${l}${shortSort===k?(shortDir>0?' ▲':' ▼'):''}</th>`;
+  const nStrong = all.filter(s=>s.short.label==='strong').length, nPos = all.filter(s=>s.short.label==='pos').length, nExt = all.filter(s=>s.short.penalty>0).length;
+  const best = [...all].sort((a,b)=>a.short.rank-b.short.rank)[0];
+  $('#view').innerHTML = `
+  <div class="kpis" style="margin-bottom:12px">
+    <div class="kpi"><div class="l">فرص قوية / فرص</div><div class="v"><span class="pos">${nStrong}</span> <small>/</small> ${nPos}</div></div>
+    <div class="kpi"><div class="l">الأعلى في الترتيب الفني</div><div class="v" style="cursor:pointer" onclick="openDrawer('${best.symbol}')">${best.symbol} <small>${fmt(best.short.score,0)}</small></div></div>
+    <div class="kpi"><div class="l">أسهم ممتدة (طلعت جامد)</div><div class="v" style="color:var(--warn)">${nExt}</div></div>
+  </div>
+  <p class="note">ترتيب للمدى القصير (من يوم لأسبوع): بيدوّر على سهم <b>نزل واتشبع بيعياً وبدأ يرتد</b>، وفيه فلوس داخلة وسيولة كفاية، وترنده الأكبر مش منهار. السهم اللي طلع جامد بياخد خصم لأنه غالباً بيرجع. ده عكس الترتيب العام اللي بيعتمد على القيمة العادلة والمدى المتوسط. دوس على أي سهم عشان تشوف تفاصيل درجته.</p>
+  ${rows.length ? `<div class="card scroll"><table class="tbl"><thead><tr>
+    ${th('rank','#')}${th('symbol','السهم')}<th class="hide-sm">القطاع</th>${th('price','السعر')}${th('change','اليوم')}${th('week','الأسبوع')}${th('rsi','RSI')}
+    <th>دعم / مقاومة</th>${th('atr','التذبذب اليومي','hide-sm')}${th('score','الدرجة الفنية')}<th>الإشارة</th>${th('grank','الترتيب العام','hide-sm')}${th('mom','زخم الشراء','hide-sm')}
+  </tr></thead><tbody>${rows.map(s => { const st = s.short; return `<tr class="row ${picked.has(s.symbol)?'picked':''}" onclick="openDrawer('${s.symbol}')">
+    <td><span class="rk">${st.rank ?? '—'}</span> ${shortMove(st)}</td>
     <td><div class="sym">${s.symbol}</div><div class="nm">${esc(s.name)}</div></td>
-    <td>${px(s.price)}<div class="chg">${pct(s.change, 2)}</div></td>
-    <td><span class="score" style="background:${scoreColor(s.score)}">${fmt(s.score, 1)}</span></td>
-    <td><span class="pill p-${sc}">${sl}</span></td>
-    <td>${momCell(s.momentum)}</td>
-    <td><span class="pill ${t.st[1]}" title="${esc(t.st[2] || t.note)}">${t.st[0]}</span></td>
-    <td title="${esc(t.note)}"><b>${px(t.lo)} – ${px(t.hi)}</b></td>
-    <td title="${esc(t.t1Src)}"><b class="pos">${px(t.t1)}</b> ${up(t.t1, s.price)}</td>
-    <td title="${esc(t.t2Src)}"><b class="pos">${px(t.t2)}</b> ${up(t.t2, s.price)}<div class="chg mut">${esc(t.t2Src)}</div></td>
-    <td><b class="neg">تحت ${px(t.stop)}</b> ${up(t.stop, s.price)}</td>
-    <td>${t.rr == null ? '—' : `<b class="${t.rr >= 2 ? 'pos' : t.rr >= 1.2 ? '' : 'neg'}">1 : ${fmt(t.rr, 1)}</b>`}</td></tr>`; }).join('')}
-  </tbody></table></div>
-  <p class="note"><b>إزاي المستويات اتحسبت:</b> منطقة الدخول من الدعم الشهري (Pivot S1) لو السعر قريب منه، وإلا من السعر الحالي ناقص ATR (متوسط حركة السهم في اليوم). لو السهم طالع جامد (RSI ≥ 65) المنطقة بتبقى تحت السعر عشان تستنى تصحيح.
-  <b>الهدف الأول</b> = المقاومة الشهرية (R1) لو فوق السعر، وإلا السعر + 2×ATR. <b>الهدف الثاني</b> = القيمة العادلة أو هدف المحللين (الأعلى)، ولو مش متاحين بيبقى امتداد فني.
-  <b>الخروج</b> = وقف خسارة تحت منطقة الدخول بـ 1.2×ATR: لو السهم قفل تحته اخرج. <b>العائد/المخاطرة</b> محسوب لحد الهدف الأول من نص منطقة الدخول — الأحسن 1:2 أو أكتر.
-  المستويات بتتحسب من آخر تحديث للبيانات، وبتتغير مع كل تحديث. أداة مساعدة آلية، مش نصيحة استثمارية.</p>`;
+    <td class="hide-sm mut">${esc(s.sector)}</td>
+    <td>${fmt(s.price, s.price<10?3:2)}</td>
+    <td>${pct(s.change,2)}</td><td>${pct(st.perfW,1)}</td>
+    <td>${st.rsi ?? '—'}</td>
+    <td class="nm" style="max-width:none">${st.support != null ? fmt(st.support, st.support<10?3:2) : '—'} / ${st.resistance != null ? fmt(st.resistance, st.resistance<10?3:2) : '—'}</td>
+    <td class="hide-sm">${st.atrPct != null ? fmt(st.atrPct,1)+'%' : '—'}</td>
+    <td>${shortScore(st)}</td><td>${shortPill(st)}</td>
+    <td class="hide-sm"><span class="rk">#${s.rank}</span></td>
+    <td class="hide-sm">${momCell(s.momentum)}</td></tr>`; }).join('')}</tbody></table></div>`
+    : '<div class="card empty">لا توجد نتائج مطابقة للفلاتر.</div>'}
+  <p class="note">الدعم والمقاومة: Pivot الشهري. التذبذب اليومي: متوسط مدى حركة السهم في اليوم (ATR) كنسبة من سعره. الترتيب ده جديد ولسه بيتقاس في تاب "مقارنة فني"، فاعتبره أداة مساعدة مش توصية.</p>`;
+}
+function shortBox(st){
+  if (!st) return '';
+  return `<div class="box"><h4>الترتيب الفني (قصير الأجل) <span class="pill p-n">#${st.rank ?? '—'}</span> ${shortPill(st)} <span class="mut" style="font-weight:400">${fmt(st.score,0)} / 100</span></h4>
+    ${(st.parts||[]).map(p => `<div class="chk"><span class="${p.pts >= p.max*0.6 ? 'pos' : p.pts > 0 ? '' : 'mut'}">${p.pts >= p.max*0.6 ? '▲' : p.pts > 0 ? '●' : '▼'}</span><span>${esc(p.name)} <span class="mut">${esc(p.detail)}</span></span><b>${fmt(p.pts,0)}/${p.max}</b></div>`).join('')}
+    ${st.penalty > 0 ? `<div class="chk"><span class="neg">−</span><span>خصم الامتداد <span class="mut">السهم طلع جامد أو متشبع شرائياً</span></span><b class="neg">−${st.penalty}</b></div>` : ''}
+    <div class="kv" style="margin-top:8px"><span>دعم / مقاومة (Pivot شهري)</span><span>${st.support ?? '—'} / ${st.resistance ?? '—'}</span><span>التذبذب اليومي (ATR)</span><span>${st.atrPct != null ? st.atrPct + '%' : '—'}</span></div></div>`;
 }
 
 function renderPurifKeepFocus(){ const pos = $('#pQ').selectionStart; render(); const i = $('#pQ'); i.focus(); i.setSelectionRange(pos,pos); }
@@ -807,6 +801,7 @@ function renderMethod(){
   <p><b>3. التحليل الفني</b> — من <a href="https://www.tradingview.com/markets/stocks-egypt/" target="_blank">TradingView</a>: تقييم TradingView المجمّع (26 مؤشر: متوسطات متحركة + مذبذبات) على 5 فريمات (ساعة، 4 ساعات، يومي، أسبوعي، شهري)، بالإضافة لـ 18 فحص خاص: EMA20/50/200، MACD، RSI، ADX/DMI، Stochastic، CCI، Williams %R، AO، Momentum، Ichimoku، Parabolic SAR، Bollinger، Ultimate Osc، أداء شهر و3 شهور، وحجم التداول.</p>
   <p><b>الدرجة النهائية (0-100)</b> = فني ${w.tech*100}% + القيمة العادلة ${w.value*100}% + الجودة المالية ${w.quality*100}% + السيولة ${w.liquidity*100}%.</p>
   <p>التوصية: ≥70 شراء قوي · ≥60 شراء · ≥48 مراقبة · أقل من ذلك تجنب.</p>
+  <p><b>الترتيب الفني (0-100، قصير الأجل من يوم لأسبوع)</b> — منفصل عن الترتيب العام: تراجع وتشبع بيعي 40 (RSI، أداء الأسبوع، Williams %R، Stochastic، CCI، بولينجر) + بداية ارتداد 20 (RSI و MACD و Stochastic بيتحسنوا، وسهم أخضر النهارده) + فلوس داخلة 15 (CMF و MFI) + سيولة 15 + الترند الأكبر 10 (EMA200 وأداء 3 شهور)، وخصم لحد 25 للسهم الممتد (RSI فوق 75، أو أسبوع فوق 12%، أو يوم فوق 9%). اتبنى على اللي ظهر في بيانات البورصة من 22/11 لـ 8/12: الأسهم اللي نزلت واتشبعت بيعياً كانت بتعلى أكتر في اليوم والأسبوع اللي بعده. ≥70 فرصة قوية · ≥58 فرصة · ≥45 محايد. بيتحدث مع تحديث الأسعار الساعة 12 والتحديث الكامل، وبيتقاس في تاب "مقارنة فني".</p>
   <p><b>زخم الشراء (0-100)</b> — مؤشر منفصل ما بيدخلش في الدرجة: حجم التداول مع الصعود 20 + تدفق الفلوس (CMF و MFI) 20 + قوة الترند ADX/DMI 15 + MACD 15 + RSI 10 + الاتجاه (EMA20/EMA50) 10 + اختراق قمة الشهر 10. بيتحدث مع تحديث الأسعار الساعة 12 والتحديث الكامل. 🚀 = السعر عند قمة الشهر أو فوقها، بحجم 1.5 ضعف المتوسط أو أكتر، والسهم طالع.</p>
   <p class="note">⚠️ هذه أداة مساعدة آلية تعتمد على بيانات من مواقع خارجية وقد تكون متأخرة أو غير دقيقة، وليست نصيحة استثمارية أو فتوى شرعية. راجع بنفسك قبل أي قرار.</p></div>`;
 }
@@ -824,6 +819,7 @@ function openDrawer(sym){
   <div class="db">
     <div class="box"><h4>تفصيل الدرجة</h4>${sbar('فني',s.scores.tech)}${sbar('القيمة العادلة',s.scores.value)}${sbar('الجودة',s.scores.quality)}${sbar('السيولة',s.scores.liquidity)}</div>
     ${momBox(s.momentum)}
+    ${shortBox(s.short)}
     <div class="box"><h4>القيمة العادلة <span class="mut" style="font-weight:400">— السهم العربي</span></h4>${f ? `<div class="kv">
       <span>القيمة العادلة</span><b>${fmt(f.value,2)} ${pct(f.upside)}</b>
       <span>التصنيف</span><span>${esc(f.cls||'—')}</span>
