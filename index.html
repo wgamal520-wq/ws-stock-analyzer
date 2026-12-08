@@ -749,7 +749,10 @@ let shortSort = 'rank', shortDir = 1;
 function shortSortBy(k){ if (shortSort === k) shortDir *= -1; else { shortSort = k; shortDir = (k==='rank'||k==='symbol'||k==='grank') ? 1 : -1; } render(); }
 function renderShort(){
   const G = {rank:s=>s.short?.rank ?? 9999, symbol:s=>s.symbol, price:s=>s.price, change:s=>s.change ?? -999, week:s=>s.short?.perfW ?? -999, rsi:s=>s.short?.rsi ?? 999,
-             atr:s=>s.short?.atrPct ?? -1, score:s=>s.short?.score ?? -1, grank:s=>s.rank, mom:s=>s.momentum?.score ?? -1};
+             atr:s=>s.short?.atrPct ?? -1, score:s=>s.short?.score ?? -1, grank:s=>s.rank, mom:s=>s.momentum?.score ?? -1,
+             d0:s=>dayVal(s,0) ?? -999, d1:s=>dayVal(s,1) ?? -999, d2:s=>dayVal(s,2) ?? -999, d3:s=>dayVal(s,3) ?? -999, d4:s=>dayVal(s,4) ?? -999};
+  // v3.2: "التغير اليومي" بيشتغل هنا كمان: أعمدة آخر 5 جلسات بدل عمود اليوم، وبيشيل الأعمدة الجانبية عشان الجدول يبان كله
+  const showDaily = $('#fDaily').checked, days = shownDays();
   const g = G[shortSort];
   const rows = filtered().filter(s => s.short).sort((a,b)=>{ const x=g(a), y=g(b); return (typeof x==='string' ? x.localeCompare(y,'ar') : x-y) * shortDir; });
   const all = D.stocks.filter(s => s.short);
@@ -757,6 +760,7 @@ function renderShort(){
   const th = (k,l,c='') => `<th class="${c}" onclick="shortSortBy('${k}')">${l}${shortSort===k?(shortDir>0?' ▲':' ▼'):''}</th>`;
   const nStrong = all.filter(s=>s.short.label==='strong').length, nPos = all.filter(s=>s.short.label==='pos').length, nExt = all.filter(s=>s.short.penalty>0).length;
   const best = [...all].sort((a,b)=>a.short.rank-b.short.rank)[0];
+  const table = rows.length ? shortTable_(rows, th, showDaily, days) : '';
   $('#view').innerHTML = `
   <div class="kpis" style="margin-bottom:12px">
     <div class="kpi"><div class="l">فرص قوية / فرص</div><div class="v"><span class="pos">${nStrong}</span> <small>/</small> ${nPos}</div></div>
@@ -764,23 +768,28 @@ function renderShort(){
     <div class="kpi"><div class="l">أسهم ممتدة (طلعت جامد)</div><div class="v" style="color:var(--warn)">${nExt}</div></div>
   </div>
   <p class="note">ترتيب للمدى القصير (من يوم لأسبوع): بيدوّر على سهم <b>نزل واتشبع بيعياً وبدأ يرتد</b>، وفيه فلوس داخلة وسيولة كفاية، وترنده الأكبر مش منهار. السهم اللي طلع جامد بياخد خصم لأنه غالباً بيرجع. ده عكس الترتيب العام اللي بيعتمد على القيمة العادلة والمدى المتوسط. دوس على أي سهم عشان تشوف تفاصيل درجته.</p>
-  ${rows.length ? `<div class="card scroll"><table class="tbl"><thead><tr>
-    ${th('rank','#')}${th('symbol','السهم')}<th class="hide-sm">القطاع</th>${th('price','السعر')}${th('change','اليوم')}${th('week','الأسبوع')}${th('rsi','RSI')}
-    <th>دعم / مقاومة</th>${th('atr','التذبذب اليومي','hide-sm')}${th('score','الدرجة الفنية')}<th>الإشارة</th>${th('grank','الترتيب العام','hide-sm')}${th('mom','زخم الشراء','hide-sm')}
+  ${rows.length ? table
+    : '<div class="card empty">لا توجد نتائج مطابقة للفلاتر.</div>'}
+  <p class="note">الدعم والمقاومة: Pivot الشهري. التذبذب اليومي: متوسط مدى حركة السهم في اليوم (ATR) كنسبة من سعره. الترتيب ده جديد ولسه بيتقاس في تاب "مقارنة فني"، فاعتبره أداة مساعدة مش توصية.</p>`;
+}
+function shortTable_(rows, th, showDaily, days){
+  const dayTh = showDaily ? days.map((d,i)=>th('d'+i, `${dayName(d)}<span class="dd">${dayDate(d)}</span>`, 'grp')).join('') : th('change','اليوم');
+  const dayTd = s => showDaily ? days.map((d,i)=>`<td class="grp">${pct(dayVal(s,i),1)}</td>`).join('') : `<td>${pct(s.change,2)}</td>`;
+  const side = !showDaily;   // الأعمدة الجانبية (القطاع، التذبذب، الترتيب العام، الزخم) بتستخبى مع التغير اليومي
+  return `<div class="card scroll"><table class="tbl ${showDaily?'compact':''}"><thead><tr>
+    ${th('rank','#')}${th('symbol','السهم')}${side ? '<th class="hide-sm">القطاع</th>' : ''}${th('price','السعر')}${dayTh}${th('week','الأسبوع')}${th('rsi','RSI')}
+    <th>دعم / مقاومة</th>${side ? th('atr','التذبذب اليومي','hide-sm') : ''}${th('score','الدرجة الفنية')}<th>الإشارة</th>${side ? th('grank','الترتيب العام','hide-sm') + th('mom','زخم الشراء','hide-sm') : ''}
   </tr></thead><tbody>${rows.map(s => { const st = s.short; return `<tr class="row ${picked.has(s.symbol)?'picked':''}" onclick="openDrawer('${s.symbol}')">
     <td><span class="rk">${st.rank ?? '—'}</span> ${shortMove(st)}</td>
     <td><div class="sym">${s.symbol}</div><div class="nm">${esc(s.name)}</div></td>
-    <td class="hide-sm mut">${esc(s.sector)}</td>
+    ${side ? `<td class="hide-sm mut">${esc(s.sector)}</td>` : ''}
     <td>${fmt(s.price, s.price<10?3:2)}</td>
-    <td>${pct(s.change,2)}</td><td>${pct(st.perfW,1)}</td>
+    ${dayTd(s)}<td>${pct(st.perfW,1)}</td>
     <td>${st.rsi ?? '—'}</td>
     <td class="nm" style="max-width:none">${st.support != null ? fmt(st.support, st.support<10?3:2) : '—'} / ${st.resistance != null ? fmt(st.resistance, st.resistance<10?3:2) : '—'}</td>
-    <td class="hide-sm">${st.atrPct != null ? fmt(st.atrPct,1)+'%' : '—'}</td>
+    ${side ? `<td class="hide-sm">${st.atrPct != null ? fmt(st.atrPct,1)+'%' : '—'}</td>` : ''}
     <td>${shortScore(st)}</td><td>${shortPill(st)}</td>
-    <td class="hide-sm"><span class="rk">#${s.rank}</span></td>
-    <td class="hide-sm">${momCell(s.momentum)}</td></tr>`; }).join('')}</tbody></table></div>`
-    : '<div class="card empty">لا توجد نتائج مطابقة للفلاتر.</div>'}
-  <p class="note">الدعم والمقاومة: Pivot الشهري. التذبذب اليومي: متوسط مدى حركة السهم في اليوم (ATR) كنسبة من سعره. الترتيب ده جديد ولسه بيتقاس في تاب "مقارنة فني"، فاعتبره أداة مساعدة مش توصية.</p>`;
+    ${side ? `<td class="hide-sm"><span class="rk">#${s.rank}</span></td><td class="hide-sm">${momCell(s.momentum)}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>`;
 }
 function shortBox(st){
   if (!st) return '';
