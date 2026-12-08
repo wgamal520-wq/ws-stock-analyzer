@@ -21,6 +21,7 @@ $ProgressPreference = 'SilentlyContinue'
 $Version           = 'v3.1'
 $IncludeDoubtful   = $false   # true = اقبل الأسهم "المشكوك فيها" شرعياً
 $DailyDays         = 5        # عدد الجلسات اللي يتعرض تغيرها اليومي (أسبوع تداول = 5)
+$MaxDailyMove      = 21       # أقصى تغير يومي ممكن % (حد البورصة ±20%) - أكبر منه = سعر غلط أو أسهم مجانية/تجزئة
 $FullAfter         = '14:40'  # التحديث الكامل بيتعمل بعد الميعاد ده في أيام التداول (المهمة 2:45)
 $SessionClose      = '14:30'  # نهاية جلسة البورصة: سعر إغلاق النهارده بيتسجل في الكاش بعدها بس (قبلها التغير لحظي)
 $RequestDelayMs    = 250      # مهلة بين طلبات arabicstock
@@ -491,13 +492,8 @@ if ($tvDate) {
         }
     }
 }
-# حفظ آخر 40 جلسة
-$csOut = [ordered]@{}
-foreach ($d in @($closeStore.Keys | Sort-Object -Descending | Select-Object -First 40 | Sort-Object)) { $csOut[$d] = $closeStore[$d] }
-Save-JsonFile ([pscustomobject]$csOut) $closesFile
-
 # أسعار الإغلاق النهائية لكل سهم: المسجل عندنا من TradingView أولاً، وبعده Yahoo
-$closeMap = @{}; $hist = @{}
+$closeMap = @{}; $hist = @{}; $spikes = 0
 foreach ($sym in $kept) {
     $m = @{}
     foreach ($d in $yh[$sym].Keys) { $m[$d] = $yh[$sym][$d] }
@@ -506,11 +502,31 @@ foreach ($sym in $kept) {
     if ($liveToday -and $t['time'] -and $null -ne $t['close'] -and [DateTimeOffset]::FromUnixTimeSeconds([long]$t['time']).UtcDateTime.ToString('yyyy-MM-dd') -eq $todayStr) {
         $m[$todayStr] = [double]$t['close']   # السعر اللحظي لجلسة النهارده
     }
+    # v3.1: سعر شاذ = يقفز أكتر من حد البورصة اليومي ويرجع تاني في الجلسة اللي بعدها (زي سعر متعدّل بعد أسهم مجانية/تجزئة)
+    #       بنبدّله بسعر Yahoo لو منطقي، وإلا بنشيله، وبنمسحه من الكاش عشان ما يرجعش
+    $ds = @($m.Keys | Sort-Object)
+    for ($i = 1; $i -lt $ds.Count - 1; $i++) {
+        $a = $m[$ds[$i - 1]]; $b = $m[$ds[$i]]; $c = $m[$ds[$i + 1]]
+        if (-not ($a -gt 0 -and $b -gt 0 -and $c -gt 0)) { continue }
+        $up = ($b / $a - 1) * 100; $dn = ($c / $b - 1) * 100
+        if ([Math]::Abs($up) -gt $MaxDailyMove -and [Math]::Abs($dn) -gt $MaxDailyMove -and [Math]::Sign($up) -ne [Math]::Sign($dn)) {
+            $y = $yh[$sym][$ds[$i]]
+            $fix = if ($y -gt 0 -and [Math]::Abs(($y / $a - 1) * 100) -le $MaxDailyMove) { [double]$y } else { $null }
+            Write-Log ("  سعر شاذ {0} يوم {1}: {2} (قبله {3} وبعده {4}) - {5}" -f $sym, $ds[$i], $b, $a, $c, $(if ($null -ne $fix) { "اتبدل بسعر Yahoo $fix" } else { 'اتشال' }))
+            if ($closeStore.ContainsKey($ds[$i])) { $closeStore[$ds[$i]].Remove($sym) }
+            if ($null -ne $fix) { $m[$ds[$i]] = $fix } else { $m.Remove($ds[$i]) }
+            $spikes++
+        }
+    }
     $closeMap[$sym] = $m
     $pts = New-Object System.Collections.ArrayList
     foreach ($d in ($m.Keys | Sort-Object)) { [void]$pts.Add([pscustomobject]@{ d = $d; c = $m[$d] }) }
     $hist[$sym] = $pts   # بتستخدم في رد فعل السعر على الأخبار
 }
+# حفظ آخر 40 جلسة (بعد شيل الأسعار الشاذة)
+$csOut = [ordered]@{}
+foreach ($d in @($closeStore.Keys | Sort-Object -Descending | Select-Object -First 40 | Sort-Object)) { $csOut[$d] = $closeStore[$d] }
+Save-JsonFile ([pscustomobject]$csOut) $closesFile
 # الجلسات المعروضة: آخر 5 جلسات، وأول ما جلسة جديدة تبدأ بتتضاف وأقدم جلسة تتشال
 $tradingDays = @($calendar | Select-Object -First $DailyDays)
 if ($liveToday) { Write-Log "  جلسة النهارده لسه شغالة - تغيرها في الجدول لحظي لحد الإغلاق" }
@@ -526,6 +542,8 @@ function Get-DailyChanges([string]$sym) {
             $pd = $calendar[$i + 1]   # الجلسة اللي قبلها مباشرة (لو سعرها ناقص بيظهر — بدل رقم غلط)
             if ($m.ContainsKey($d) -and $m.ContainsKey($pd) -and $m[$pd] -gt 0) { $pct = [Math]::Round(($m[$d] / $m[$pd] - 1) * 100, 2) }
         }
+        # تغير أكبر من حد البورصة اليومي مستحيل في تداول عادي (أسهم مجانية/تجزئة أو بيانات غلط): يظهر "—"
+        if ($null -ne $pct -and [Math]::Abs($pct) -gt $MaxDailyMove) { $pct = $null }
         $pct
     }
 }
@@ -742,7 +760,8 @@ function Update-Eval($snaps, [string]$evalFile, [bool]$higherFirst, [string]$tag
         foreach ($sym in $pr.Keys) {
             $m = $closeMap[$sym]
             if ($m -and $m.ContainsKey($d) -and $m.ContainsKey($pd) -and $m[$pd] -gt 0) {
-                $rows += [pscustomobject]@{ s = $sym; v = $pr[$sym]; g = [Math]::Round(($m[$d] / $m[$pd] - 1) * 100, 2) }
+                $gg = [Math]::Round(($m[$d] / $m[$pd] - 1) * 100, 2)
+                if ([Math]::Abs($gg) -le $MaxDailyMove) { $rows += [pscustomobject]@{ s = $sym; v = $pr[$sym]; g = $gg } }   # الحركات المستحيلة ما تدخلش المقارنة
             }
         }
         if ($rows.Count -lt 10) { continue }
