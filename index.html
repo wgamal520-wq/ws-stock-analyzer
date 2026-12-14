@@ -339,7 +339,7 @@ function renderRank(){
     <td><span class="rk">${s.rank}</span> ${rankChange(s)}</td>
     <td><div class="sym">${s.symbol}</div><div class="nm">${esc(s.name)}</div></td>
     ${showDaily ? '' : `<td class="hide-sm mut">${esc(s.sector)}</td>`}
-    <td>${fmt(s.price, s.price<10?3:2)}</td>
+    <td>${srPrice(s)}</td>
     ${dailyTd(s)}
     <td class="hide-sm">${s.fair?.value ? fmt(s.fair.value, s.fair.value<10?3:2) : '<span class="mut">—</span>'}</td>
     <td>${pct(s.fair?.upside)}</td>
@@ -347,7 +347,8 @@ function renderRank(){
     <td>${momCell(s.momentum)}</td>
     <td class="hide-sm">${s.scores.value==null?'<span class="mut">—</span>':fmt(s.scores.value,0)}</td>
     <td><span class="score" style="background:${scoreColor(s.score)}">${fmt(s.score,1)}</span></td>
-    <td><span class="pill p-${sc}">${sl}</span></td></tr>`;}).join('')}</tbody></table></div>`
+    <td><span class="pill p-${sc}">${sl}</span></td></tr>`;}).join('')}</tbody></table></div>
+    <p class="note">لون السعر: <b class="pos">أخضر</b> = قريب من الدعم (في حدود ${SR_NEAR}%)، <b class="neg">أحمر</b> = قريب من المقاومة. حط الماوس على السعر يقولك المسافة بالظبط (الدعم والمقاومة: Pivot الشهري).</p>`
     : '<div class="card empty">لا توجد نتائج مطابقة للفلاتر.</div>';
 }
 
@@ -783,7 +784,8 @@ function srZone(price, st){
   if (nearR) return { cls: 'neg', tip: `قريب من المقاومة ${fmt(st.resistance, st.resistance<10?3:2)} (${price <= st.resistance ? 'تحتها' : 'فوقها'} بـ ${fmt(dr,1)}%)` };
   return null;
 }
-const srPrice = s => { const z = srZone(s.price, s.short), p = fmt(s.price, s.price<10?3:2);
+// نفس الدعم والمقاومة في الترتيب العام (من التحليل الفني) وفي الترتيب الفني
+const srPrice = s => { const z = srZone(s.price, s.short || s.tech), p = fmt(s.price, s.price<10?3:2);
   return z ? `<b class="${z.cls}" title="${z.tip}">${p}</b>` : p; };
 function shortTable_(rows, th, showDaily, days){
   const dayTh = showDaily ? days.map((d,i)=>th('d'+i, `${dayName(d)}<span class="dd">${dayDate(d)}</span>`, 'grp')).join('') : th('change','اليوم');
