@@ -770,8 +770,21 @@ function renderShort(){
   <p class="note">ترتيب للمدى القصير (من يوم لأسبوع): بيدوّر على سهم <b>نزل واتشبع بيعياً وبدأ يرتد</b>، وفيه فلوس داخلة وسيولة كفاية، وترنده الأكبر مش منهار. السهم اللي طلع جامد بياخد خصم لأنه غالباً بيرجع. ده عكس الترتيب العام اللي بيعتمد على القيمة العادلة والمدى المتوسط. دوس على أي سهم عشان تشوف تفاصيل درجته.</p>
   ${rows.length ? table
     : '<div class="card empty">لا توجد نتائج مطابقة للفلاتر.</div>'}
-  <p class="note">الدعم والمقاومة: Pivot الشهري. التذبذب اليومي: متوسط مدى حركة السهم في اليوم (ATR) كنسبة من سعره. الترتيب ده جديد ولسه بيتقاس في تاب "مقارنة فني"، فاعتبره أداة مساعدة مش توصية.</p>`;
+  <p class="note">لون السعر: <b class="pos">أخضر</b> = قريب من الدعم (في حدود ${SR_NEAR}%)، <b class="neg">أحمر</b> = قريب من المقاومة. حط الماوس على السعر يقولك المسافة بالظبط. الدعم والمقاومة: Pivot الشهري. التذبذب اليومي: متوسط مدى حركة السهم في اليوم (ATR) كنسبة من سعره. الترتيب ده جديد ولسه بيتقاس في تاب "مقارنة فني"، فاعتبره أداة مساعدة مش توصية.</p>`;
 }
+// v3.2: لون السعر حسب قربه من الدعم أو المقاومة (Pivot الشهري): لحد 3% من الدعم = أخضر، لحد 3% من المقاومة = أحمر
+const SR_NEAR = 3;
+function srZone(price, st){
+  if (!st || price == null) return null;
+  const ds = st.support ? Math.abs(price - st.support) / st.support * 100 : null;
+  const dr = st.resistance ? Math.abs(price - st.resistance) / st.resistance * 100 : null;
+  const nearS = ds != null && ds <= SR_NEAR, nearR = dr != null && dr <= SR_NEAR;
+  if (nearS && (!nearR || ds <= dr)) return { cls: 'pos', tip: `قريب من الدعم ${fmt(st.support, st.support<10?3:2)} (${price >= st.support ? 'فوقه' : 'تحته'} بـ ${fmt(ds,1)}%)` };
+  if (nearR) return { cls: 'neg', tip: `قريب من المقاومة ${fmt(st.resistance, st.resistance<10?3:2)} (${price <= st.resistance ? 'تحتها' : 'فوقها'} بـ ${fmt(dr,1)}%)` };
+  return null;
+}
+const srPrice = s => { const z = srZone(s.price, s.short), p = fmt(s.price, s.price<10?3:2);
+  return z ? `<b class="${z.cls}" title="${z.tip}">${p}</b>` : p; };
 function shortTable_(rows, th, showDaily, days){
   const dayTh = showDaily ? days.map((d,i)=>th('d'+i, `${dayName(d)}<span class="dd">${dayDate(d)}</span>`, 'grp')).join('') : th('change','اليوم');
   const dayTd = s => showDaily ? days.map((d,i)=>`<td class="grp">${pct(dayVal(s,i),1)}</td>`).join('') : `<td>${pct(s.change,2)}</td>`;
@@ -783,7 +796,7 @@ function shortTable_(rows, th, showDaily, days){
     <td><span class="rk">${st.rank ?? '—'}</span> ${shortMove(st)}</td>
     <td><div class="sym">${s.symbol}</div><div class="nm">${esc(s.name)}</div></td>
     ${side ? `<td class="hide-sm mut">${esc(s.sector)}</td>` : ''}
-    <td>${fmt(s.price, s.price<10?3:2)}</td>
+    <td>${srPrice(s)}</td>
     ${dayTd(s)}<td>${pct(st.perfW,1)}</td>
     <td>${st.rsi ?? '—'}</td>
     <td class="nm" style="max-width:none">${st.support != null ? fmt(st.support, st.support<10?3:2) : '—'} / ${st.resistance != null ? fmt(st.resistance, st.resistance<10?3:2) : '—'}</td>
