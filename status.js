@@ -1,1 +1,1 @@
-window.EGX_STATUS = {"running":false,"mode":"prices","pct":100,"msg":"تم تحديث أسعار 123 سهم","startedAt":"2026-12-24T12:52:45","at":"2026-12-24T12:52:48","error":null};
+window.EGX_STATUS = {"running":false,"mode":"full","pct":100,"msg":"تم: 124 سهم مرتب","startedAt":"2026-12-24T15:44:35","at":"2026-12-24T15:55:53","error":null};

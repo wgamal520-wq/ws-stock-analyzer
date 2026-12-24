@@ -45,7 +45,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -146,7 +146,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -261,7 +261,7 @@
       "haram_percentage": 0,
       "sector": "تعليم",
       "statement_date": "2026-08-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -377,7 +377,7 @@
       "haram_percentage": null,
       "sector": "المعادن",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -493,7 +493,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -608,7 +608,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -723,7 +723,7 @@
       "haram_percentage": 0.24,
       "sector": "منسوجات وسلع معمرة",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -838,8 +838,8 @@
       "purity": null,
       "haram_percentage": null,
       "sector": "عقاري",
-      "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "statement_date": "2026-06-30",
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -940,7 +940,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": "2025-12-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -1048,14 +1048,14 @@
       "last_updated": "2026-12-17"
     },
     "kashif": {
-      "status": "non_compliant",
-      "percentage": 0,
-      "note": "غير شرعي — استثمارات ربوية، ولا يجوز التطهير وفق كاشف",
-      "purity": null,
-      "haram_percentage": null,
+      "status": "compliant",
+      "percentage": 90,
+      "note": "سهم شبه نقي وفق كاشف — الدخل المحظور ضئيل جداً",
+      "purity": "شبه نقي",
+      "haram_percentage": 2.93,
       "sector": "عقاري",
-      "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "statement_date": "2026-09-30",
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -1170,7 +1170,7 @@
       "haram_percentage": 0,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -1286,7 +1286,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -1401,7 +1401,7 @@
       "haram_percentage": 1.37,
       "sector": "منسوجات وسلع معمرة",
       "statement_date": "2025-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -1517,7 +1517,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -1618,7 +1618,7 @@
       "haram_percentage": null,
       "sector": "مقاولات استشارات هدنسية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -1733,7 +1733,7 @@
       "haram_percentage": null,
       "sector": "استثمار زراعي",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -1850,7 +1850,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -1966,7 +1966,7 @@
       "haram_percentage": null,
       "sector": "موارد اساسية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -2081,7 +2081,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -2182,7 +2182,7 @@
       "haram_percentage": 0,
       "sector": "المعادن",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -2293,12 +2293,12 @@
     "kashif": {
       "status": "not_available",
       "percentage": null,
-      "note": "تم حجب إعلان الموقف الشرعي لهذا السهم من قبل كاشف",
+      "note": "لم يعد كاشف يعرض هذا السهم على منصته، فلا يتوفر له موقف شرعي من كاشف حاليًا",
       "purity": null,
       "haram_percentage": null,
       "sector": "بنوك",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -2413,7 +2413,7 @@
       "haram_percentage": null,
       "sector": "اغذية ومشروبات",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -2528,8 +2528,8 @@
       "purity": null,
       "haram_percentage": null,
       "sector": "اغذية ومشروبات",
-      "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "statement_date": "2026-09-30",
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -2645,7 +2645,7 @@
       "haram_percentage": 0.05,
       "sector": "طاقة / خدمات مسانده",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -2761,7 +2761,7 @@
       "haram_percentage": 1.31,
       "sector": "عقاري",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -2877,7 +2877,7 @@
       "haram_percentage": 1.48,
       "sector": "مواد بناء",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -2994,7 +2994,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -3109,7 +3109,7 @@
       "haram_percentage": 0,
       "sector": "مقاولات استشارات هدنسية",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -3224,7 +3224,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -3339,7 +3339,7 @@
       "haram_percentage": 0,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -3454,7 +3454,7 @@
       "haram_percentage": 2.38,
       "sector": "المعادن",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -3569,7 +3569,7 @@
       "haram_percentage": 1.52,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -3685,7 +3685,7 @@
       "haram_percentage": null,
       "sector": "وسائل نقل ومواصلات",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -3799,8 +3799,8 @@
       "purity": null,
       "haram_percentage": null,
       "sector": "اغذية ومشروبات",
-      "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "statement_date": "2026-09-30",
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -3915,7 +3915,7 @@
       "haram_percentage": null,
       "sector": "مواد بناء",
       "statement_date": "2025-12-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -4030,7 +4030,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -4145,7 +4145,7 @@
       "haram_percentage": null,
       "sector": "اغذية ومشروبات",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -4260,7 +4260,7 @@
       "haram_percentage": null,
       "sector": "موارد اساسية",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -4376,7 +4376,7 @@
       "haram_percentage": 0,
       "sector": "استثمار زراعي",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -4491,7 +4491,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -4606,7 +4606,7 @@
       "haram_percentage": null,
       "sector": "خدمات و منتجات صناعية وسيارات",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -4721,7 +4721,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -4836,7 +4836,7 @@
       "haram_percentage": 0,
       "sector": "سياحه",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -4951,7 +4951,7 @@
       "haram_percentage": null,
       "sector": "التجارة والتوكيلات",
       "statement_date": "2025-12-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -5066,7 +5066,7 @@
       "haram_percentage": 0,
       "sector": "عقاري",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -5177,12 +5177,12 @@
     "kashif": {
       "status": "not_available",
       "percentage": null,
-      "note": "تم حجب إعلان الموقف الشرعي لهذا السهم من قبل كاشف",
+      "note": "لم يعد كاشف يعرض هذا السهم على منصته، فلا يتوفر له موقف شرعي من كاشف حاليًا",
       "purity": null,
       "haram_percentage": null,
       "sector": "بنوك",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -5297,7 +5297,7 @@
       "haram_percentage": null,
       "sector": "اتصالات وتكنولوجيا رقمية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -5413,7 +5413,7 @@
       "haram_percentage": null,
       "sector": "خدمات و منتجات صناعية وسيارات",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -5528,7 +5528,7 @@
       "haram_percentage": null,
       "sector": "خدمات و منتجات صناعية وسيارات",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -5643,7 +5643,7 @@
       "haram_percentage": 0.01,
       "sector": "استثمار زراعي",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -5760,7 +5760,7 @@
       "haram_percentage": null,
       "sector": "بنوك",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -5875,7 +5875,7 @@
       "haram_percentage": null,
       "sector": "مقاولات استشارات هدنسية",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -5990,7 +5990,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -6105,7 +6105,7 @@
       "haram_percentage": 0,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2025-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -6221,7 +6221,7 @@
       "haram_percentage": null,
       "sector": "خدمات و منتجات صناعية وسيارات",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -6336,7 +6336,7 @@
       "haram_percentage": null,
       "sector": "سياحه",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -6452,7 +6452,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": "2025-12-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -6568,7 +6568,7 @@
       "haram_percentage": null,
       "sector": "موارد اساسية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -6683,7 +6683,7 @@
       "haram_percentage": 0.09,
       "sector": "اغذية ومشروبات",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -6799,7 +6799,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -6914,7 +6914,7 @@
       "haram_percentage": 0,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -7031,7 +7031,7 @@
       "haram_percentage": null,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -7146,7 +7146,7 @@
       "haram_percentage": null,
       "sector": "اتصالات وتكنولوجيا رقمية",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -7261,7 +7261,7 @@
       "haram_percentage": 0.6,
       "sector": "التجارة والتوكيلات",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -7377,7 +7377,7 @@
       "haram_percentage": 0.94,
       "sector": "عقاري",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -7494,7 +7494,7 @@
       "haram_percentage": 1.87,
       "sector": "منسوجات وسلع معمرة",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -7610,7 +7610,7 @@
       "haram_percentage": 1.37,
       "sector": "تعليم",
       "statement_date": "2026-08-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -7726,7 +7726,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -7842,7 +7842,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -7957,7 +7957,7 @@
       "haram_percentage": 4.67,
       "sector": "اغذية ومشروبات",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -8068,12 +8068,12 @@
     "kashif": {
       "status": "not_available",
       "percentage": null,
-      "note": "تم حجب إعلان الموقف الشرعي لهذا السهم من قبل كاشف",
+      "note": "لم يعد كاشف يعرض هذا السهم على منصته، فلا يتوفر له موقف شرعي من كاشف حاليًا",
       "purity": null,
       "haram_percentage": null,
       "sector": "بنوك",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -8188,7 +8188,7 @@
       "haram_percentage": null,
       "sector": "مواد بناء",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -8304,7 +8304,7 @@
       "haram_percentage": 0,
       "sector": "تعليم",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -8420,7 +8420,7 @@
       "haram_percentage": null,
       "sector": "موارد اساسية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -8536,7 +8536,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -8651,7 +8651,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -8767,7 +8767,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -8882,7 +8882,7 @@
       "haram_percentage": 0.73,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -8998,7 +8998,7 @@
       "haram_percentage": 3.8,
       "sector": "اغذية ومشروبات",
       "statement_date": "2025-12-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -9114,7 +9114,7 @@
       "haram_percentage": 0.01,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -9230,7 +9230,7 @@
       "haram_percentage": 1.5,
       "sector": "اغذية ومشروبات",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -9346,7 +9346,7 @@
       "haram_percentage": null,
       "sector": "مقاولات استشارات هدنسية",
       "statement_date": "2025-12-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -9461,7 +9461,7 @@
       "haram_percentage": null,
       "sector": "استثمار زراعي",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -9577,7 +9577,7 @@
       "haram_percentage": null,
       "sector": "مقاولات استشارات هدنسية",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -9693,7 +9693,7 @@
       "haram_percentage": null,
       "sector": "اغذية ومشروبات",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -9808,7 +9808,7 @@
       "haram_percentage": 1.31,
       "sector": "اتصالات وتكنولوجيا رقمية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -9924,7 +9924,7 @@
       "haram_percentage": null,
       "sector": "اغذية ومشروبات",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -10033,13 +10033,13 @@
     },
     "kashif": {
       "status": "compliant",
-      "percentage": 60,
-      "note": "سهم شرعي مختلط درجة C وفق كاشف",
-      "purity": "شرعي مختلط C",
-      "haram_percentage": 0.06,
+      "percentage": 70,
+      "note": "سهم شرعي مختلط درجة B وفق كاشف",
+      "purity": "شرعي مختلط B",
+      "haram_percentage": 0.02,
       "sector": "استثمار زراعي",
-      "statement_date": "2025-12-31",
-      "last_updated": "2026-12-08"
+      "statement_date": "2025-06-30",
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -10155,7 +10155,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -10256,7 +10256,7 @@
       "haram_percentage": null,
       "sector": "موارد اساسية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -10372,7 +10372,7 @@
       "haram_percentage": 0.47,
       "sector": "اغذية ومشروبات",
       "statement_date": "2026-03-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -10488,7 +10488,7 @@
       "haram_percentage": null,
       "sector": "اغذية ومشروبات",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -10604,7 +10604,7 @@
       "haram_percentage": null,
       "sector": "الطباعة",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -10719,7 +10719,7 @@
       "haram_percentage": 0,
       "sector": "استثمار زراعي",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -10836,7 +10836,7 @@
       "haram_percentage": null,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -10951,7 +10951,7 @@
       "haram_percentage": 0,
       "sector": "الطباعة",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -11067,7 +11067,7 @@
       "haram_percentage": 4.56,
       "sector": "اغذية ومشروبات",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -11183,7 +11183,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -11298,7 +11298,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": "2025-12-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -11413,7 +11413,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -11511,10 +11511,10 @@
       "percentage": 60,
       "note": "سهم شرعي مختلط درجة C وفق كاشف",
       "purity": "شرعي مختلط C",
-      "haram_percentage": 0.11,
+      "haram_percentage": 0.08,
       "sector": "منسوجات وسلع معمرة",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -11629,7 +11629,7 @@
       "haram_percentage": null,
       "sector": "اتصالات وتكنولوجيا رقمية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -11744,7 +11744,7 @@
       "haram_percentage": 0.49,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2025-12-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -11860,7 +11860,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -11975,7 +11975,7 @@
       "haram_percentage": null,
       "sector": "استثمار زراعي",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -12091,7 +12091,7 @@
       "haram_percentage": 1.23,
       "sector": "مواد بناء",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -12207,7 +12207,7 @@
       "haram_percentage": null,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -12322,7 +12322,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -12437,7 +12437,7 @@
       "haram_percentage": null,
       "sector": "موارد اساسية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -12552,7 +12552,7 @@
       "haram_percentage": 0.97,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -12668,7 +12668,7 @@
       "haram_percentage": 0,
       "sector": "التجارة والتوكيلات",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -12784,7 +12784,7 @@
       "haram_percentage": 3,
       "sector": "عقاري",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -12900,7 +12900,7 @@
       "haram_percentage": null,
       "sector": "منسوجات وسلع معمرة",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -13015,7 +13015,7 @@
       "haram_percentage": 4.15,
       "sector": "اغذية ومشروبات",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -13130,7 +13130,7 @@
       "haram_percentage": 0.42,
       "sector": "منسوجات وسلع معمرة",
       "statement_date": "2026-01-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -13245,7 +13245,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -13360,7 +13360,7 @@
       "haram_percentage": 0.37,
       "sector": "مقاولات استشارات هدنسية",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -13476,7 +13476,7 @@
       "haram_percentage": null,
       "sector": "التجارة والتوكيلات",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -13591,7 +13591,7 @@
       "haram_percentage": 1.17,
       "sector": "عقاري",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -13706,7 +13706,7 @@
       "haram_percentage": 0.05,
       "sector": "خدمات و منتجات صناعية وسيارات",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -13822,7 +13822,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -13923,7 +13923,7 @@
       "haram_percentage": null,
       "sector": "مواد بناء",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -14038,7 +14038,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -14153,7 +14153,7 @@
       "haram_percentage": 0.08,
       "sector": "اغذية ومشروبات",
       "statement_date": "2025-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -14269,7 +14269,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -14366,12 +14366,12 @@
     "kashif": {
       "status": "non_compliant",
       "percentage": 0,
-      "note": "غير شرعي — دخل محظور، ولا يجوز التطهير وفق كاشف",
+      "note": "غير مدرج في قائمة الأسهم المتوافقة مع الشريعة وفق كاشف",
       "purity": null,
       "haram_percentage": null,
-      "sector": "اتصالات وتكنولوجيا رقمية",
-      "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "sector": null,
+      "statement_date": null,
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -14486,7 +14486,7 @@
       "haram_percentage": 1.85,
       "sector": "طاقة - مرافق",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -14602,7 +14602,7 @@
       "haram_percentage": 0,
       "sector": "طاقة / خدمات مسانده",
       "statement_date": "2025-12-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -14717,7 +14717,7 @@
       "haram_percentage": 1.39,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -14833,7 +14833,7 @@
       "haram_percentage": 0.03,
       "sector": "صناعة البلاستيك",
       "statement_date": "2025-12-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -14950,7 +14950,7 @@
       "haram_percentage": 2.46,
       "sector": "موارد اساسية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -15066,7 +15066,7 @@
       "haram_percentage": 1.5,
       "sector": "اغذية ومشروبات",
       "statement_date": "2025-12-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -15182,7 +15182,7 @@
       "haram_percentage": null,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -15298,7 +15298,7 @@
       "haram_percentage": 0,
       "sector": "اغذية ومشروبات",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -15415,7 +15415,7 @@
       "haram_percentage": 3.68,
       "sector": "اغذية ومشروبات",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -15529,10 +15529,10 @@
       "percentage": 60,
       "note": "سهم شرعي مختلط درجة C وفق كاشف",
       "purity": "شرعي مختلط C",
-      "haram_percentage": 1.43,
+      "haram_percentage": 1,
       "sector": "المعادن",
-      "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "statement_date": "2026-09-30",
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -15648,7 +15648,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -15763,7 +15763,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -15878,7 +15878,7 @@
       "haram_percentage": 0,
       "sector": "التجارة والتوكيلات",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -15990,12 +15990,12 @@
     "kashif": {
       "status": "non_compliant",
       "percentage": 0,
-      "note": "غير شرعي — قروض ربوية تتجاوز الحد المسموح، ولا يجوز التطهير وفق كاشف",
+      "note": "غير مدرج في قائمة الأسهم المتوافقة مع الشريعة وفق كاشف",
       "purity": null,
       "haram_percentage": null,
-      "sector": "تعليم",
-      "statement_date": "2025-12-31",
-      "last_updated": "2026-12-08"
+      "sector": null,
+      "statement_date": null,
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -16111,7 +16111,7 @@
       "haram_percentage": 4.96,
       "sector": "المعادن",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -16227,7 +16227,7 @@
       "haram_percentage": 0.11,
       "sector": "مواد بناء",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -16344,7 +16344,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -16459,7 +16459,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -16569,12 +16569,12 @@
     "kashif": {
       "status": "non_compliant",
       "percentage": 0,
-      "note": "غير شرعي — دخل محظور، ولا يجوز التطهير وفق كاشف",
+      "note": "غير مدرج في قائمة الأسهم المتوافقة مع الشريعة وفق كاشف",
       "purity": null,
       "haram_percentage": null,
-      "sector": "عقاري",
-      "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "sector": null,
+      "statement_date": null,
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -16618,9 +16618,9 @@
       "last_updated": "2026-12-08"
     },
     "egx33_sharia": {
-      "status": "compliant",
-      "percentage": 100,
-      "note": "مدرج ضمن مكونات مؤشر الشريعة EGX33 الصادر عن البورصة المصرية",
+      "status": "non_compliant",
+      "percentage": 0,
+      "note": "غير مدرج ضمن مكونات مؤشر الشريعة EGX33",
       "last_updated": "2026-12-13"
     },
     "nourborsa": {
@@ -16689,7 +16689,7 @@
       "haram_percentage": 4.1,
       "sector": "عقاري",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -16804,7 +16804,7 @@
       "haram_percentage": 2.41,
       "sector": "موارد اساسية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -16919,7 +16919,7 @@
       "haram_percentage": 4.75,
       "sector": "عقاري",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -17034,7 +17034,7 @@
       "haram_percentage": 0.26,
       "sector": "مقاولات استشارات هدنسية",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -17149,7 +17149,7 @@
       "haram_percentage": 1.2,
       "sector": "وسائل نقل ومواصلات",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -17265,7 +17265,7 @@
       "haram_percentage": 0.27,
       "sector": "مقاولات استشارات هدنسية",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -17380,7 +17380,7 @@
       "haram_percentage": 1.45,
       "sector": "مقاولات استشارات هدنسية",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -17491,12 +17491,12 @@
     "kashif": {
       "status": "non_compliant",
       "percentage": 0,
-      "note": "غير شرعي — استثمارات ربوية، ولا يجوز التطهير وفق كاشف",
+      "note": "غير مدرج في قائمة الأسهم المتوافقة مع الشريعة وفق كاشف",
       "purity": null,
       "haram_percentage": null,
-      "sector": "استثمار زراعي",
-      "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "sector": null,
+      "statement_date": null,
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -17612,7 +17612,7 @@
       "haram_percentage": 0,
       "sector": "اغذية ومشروبات",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -17729,7 +17729,7 @@
       "haram_percentage": 0.01,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -17841,12 +17841,12 @@
     "kashif": {
       "status": "non_compliant",
       "percentage": 0,
-      "note": "غير شرعي — قروض ربوية تتجاوز الحد المسموح، ولا يجوز التطهير وفق كاشف",
+      "note": "غير مدرج في قائمة الأسهم المتوافقة مع الشريعة وفق كاشف",
       "purity": null,
       "haram_percentage": null,
-      "sector": "اغذية ومشروبات",
-      "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "sector": null,
+      "statement_date": null,
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -17962,7 +17962,7 @@
       "haram_percentage": 0.87,
       "sector": "عقاري",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -18078,7 +18078,7 @@
       "haram_percentage": 0.07,
       "sector": "مواد بناء",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -18194,7 +18194,7 @@
       "haram_percentage": null,
       "sector": "مواد بناء",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -18310,7 +18310,7 @@
       "haram_percentage": 0.75,
       "sector": "مواد بناء",
       "statement_date": "2025-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -18426,7 +18426,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -18541,7 +18541,7 @@
       "haram_percentage": 0.06,
       "sector": "استثمار زراعي",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -18657,7 +18657,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -18772,7 +18772,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -18887,7 +18887,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -18997,12 +18997,12 @@
     "kashif": {
       "status": "non_compliant",
       "percentage": 0,
-      "note": "غير شرعي — استثمارات ربوية، ولا يجوز التطهير وفق كاشف",
+      "note": "غير مدرج في قائمة الأسهم المتوافقة مع الشريعة وفق كاشف",
       "purity": null,
       "haram_percentage": null,
-      "sector": "موارد اساسية",
-      "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "sector": null,
+      "statement_date": null,
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -19118,7 +19118,7 @@
       "haram_percentage": null,
       "sector": "اتصالات وتكنولوجيا رقمية",
       "statement_date": "2026-08-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -19233,7 +19233,7 @@
       "haram_percentage": 2.48,
       "sector": "مواد بناء",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -19349,7 +19349,7 @@
       "haram_percentage": null,
       "sector": "وسائل نقل ومواصلات",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -19464,7 +19464,7 @@
       "haram_percentage": null,
       "sector": "اغذية ومشروبات",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -19580,7 +19580,7 @@
       "haram_percentage": 0.77,
       "sector": "طاقة - مرافق",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -19696,7 +19696,7 @@
       "haram_percentage": null,
       "sector": "اغذية ومشروبات",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -19811,7 +19811,7 @@
       "haram_percentage": 0.42,
       "sector": "اغذية ومشروبات",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -19927,7 +19927,7 @@
       "haram_percentage": 2.54,
       "sector": "عقاري",
       "statement_date": "2026-03-06",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -20042,7 +20042,7 @@
       "haram_percentage": null,
       "sector": "الطباعة",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -20158,7 +20158,7 @@
       "haram_percentage": null,
       "sector": "استثمار زراعي",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -20273,7 +20273,7 @@
       "haram_percentage": null,
       "sector": "الطباعة",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -20388,7 +20388,7 @@
       "haram_percentage": 0.16,
       "sector": "خدمات و منتجات صناعية وسيارات",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -20505,7 +20505,7 @@
       "haram_percentage": null,
       "sector": "اتصالات وتكنولوجيا رقمية",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -20620,7 +20620,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -20735,7 +20735,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -20836,7 +20836,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -20952,7 +20952,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -21067,7 +21067,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -21183,7 +21183,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -21298,7 +21298,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -21413,7 +21413,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -21528,7 +21528,7 @@
       "haram_percentage": null,
       "sector": "تمويل استهلاكي",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -21644,7 +21644,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -21759,7 +21759,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -21874,7 +21874,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -21989,7 +21989,7 @@
       "haram_percentage": null,
       "sector": "التجارة والتوكيلات",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -22104,7 +22104,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -22219,7 +22219,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -22334,7 +22334,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -22449,7 +22449,7 @@
       "haram_percentage": 0.87,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -22564,7 +22564,7 @@
       "haram_percentage": null,
       "sector": "خدمات و منتجات صناعية وسيارات",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -22679,7 +22679,7 @@
       "haram_percentage": null,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -22794,7 +22794,7 @@
       "haram_percentage": null,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -22909,7 +22909,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -23025,7 +23025,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -23140,7 +23140,7 @@
       "haram_percentage": 3,
       "sector": "عقاري",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -23255,7 +23255,7 @@
       "haram_percentage": null,
       "sector": "منسوجات وسلع معمرة",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -23370,7 +23370,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -23485,7 +23485,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -23600,7 +23600,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -23715,7 +23715,7 @@
       "haram_percentage": 0.4,
       "sector": "سياحه",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -23831,7 +23831,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -23946,7 +23946,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -24061,7 +24061,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -24163,7 +24163,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -24279,7 +24279,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -24394,7 +24394,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -24509,7 +24509,7 @@
       "haram_percentage": null,
       "sector": "طاقة - مرافق",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -24618,13 +24618,13 @@
     },
     "kashif": {
       "status": "compliant",
-      "percentage": 70,
-      "note": "سهم شرعي مختلط درجة B وفق كاشف",
-      "purity": "شرعي مختلط B",
-      "haram_percentage": 0.55,
+      "percentage": 60,
+      "note": "سهم شرعي مختلط درجة C وفق كاشف",
+      "purity": "شرعي مختلط C",
+      "haram_percentage": 2.47,
       "sector": "منسوجات وسلع معمرة",
-      "statement_date": "2025-12-31",
-      "last_updated": "2026-12-08"
+      "statement_date": "2025-10-30",
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -24740,7 +24740,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -24855,7 +24855,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -24971,7 +24971,7 @@
       "haram_percentage": null,
       "sector": "وسائل نقل ومواصلات",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -25087,7 +25087,7 @@
       "haram_percentage": 0.75,
       "sector": "اتصالات وتكنولوجيا رقمية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -25204,7 +25204,7 @@
       "haram_percentage": null,
       "sector": "موارد اساسية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -25319,7 +25319,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -25434,7 +25434,7 @@
       "haram_percentage": null,
       "sector": "اعمال مصرفية غير بنكية",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -25549,7 +25549,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -25664,7 +25664,7 @@
       "haram_percentage": 4.08,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -25780,7 +25780,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -25895,7 +25895,7 @@
       "haram_percentage": null,
       "sector": "اغذية ومشروبات",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -26006,12 +26006,12 @@
     "kashif": {
       "status": "non_compliant",
       "percentage": 0,
-      "note": "غير شرعي — دخل محظور، ولا يجوز التطهير وفق كاشف",
+      "note": "غير مدرج في قائمة الأسهم المتوافقة مع الشريعة وفق كاشف",
       "purity": null,
       "haram_percentage": null,
-      "sector": "عقاري",
-      "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "sector": null,
+      "statement_date": null,
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -26127,7 +26127,7 @@
       "haram_percentage": null,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -26243,7 +26243,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -26359,7 +26359,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -26474,7 +26474,7 @@
       "haram_percentage": null,
       "sector": "اتصالات وتكنولوجيا رقمية",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -26585,12 +26585,12 @@
     "kashif": {
       "status": "non_compliant",
       "percentage": 0,
-      "note": "غير شرعي — قروض ربوية تتجاوز الحد المسموح، ولا يجوز التطهير وفق كاشف",
+      "note": "غير مدرج في قائمة الأسهم المتوافقة مع الشريعة وفق كاشف",
       "purity": null,
       "haram_percentage": null,
-      "sector": "الأدوية و الرعاية الصحية",
-      "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "sector": null,
+      "statement_date": null,
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -26706,7 +26706,7 @@
       "haram_percentage": null,
       "sector": "عقاري",
       "statement_date": "2026-03-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -26821,7 +26821,7 @@
       "haram_percentage": 4.08,
       "sector": "عقاري",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "compliant",
@@ -26937,7 +26937,7 @@
       "haram_percentage": 1.8,
       "sector": "اغذية ومشروبات",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -27053,7 +27053,7 @@
       "haram_percentage": null,
       "sector": "اتصالات وتكنولوجيا رقمية",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -27169,7 +27169,7 @@
       "haram_percentage": null,
       "sector": "منسوجات وسلع معمرة",
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "non_compliant",
@@ -27285,7 +27285,7 @@
       "haram_percentage": 0,
       "sector": "عقاري",
       "statement_date": "2025-12-31",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": null,
@@ -27401,7 +27401,7 @@
       "haram_percentage": 0,
       "sector": "الأدوية و الرعاية الصحية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": null,
@@ -27516,7 +27516,7 @@
       "haram_percentage": 0.72,
       "sector": "مقاولات استشارات هدنسية",
       "statement_date": "2025-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": null,
@@ -27611,13 +27611,13 @@
     },
     "kashif": {
       "status": "compliant",
-      "percentage": 80,
-      "note": "سهم شرعي مختلط درجة A وفق كاشف",
-      "purity": "شرعي مختلط A",
-      "haram_percentage": 0.83,
+      "percentage": 90,
+      "note": "سهم شبه نقي وفق كاشف — الدخل المحظور ضئيل جداً",
+      "purity": "شبه نقي",
+      "haram_percentage": 3.59,
       "sector": "الأدوية و الرعاية الصحية",
-      "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "statement_date": "2026-09-30",
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": null,
@@ -27733,7 +27733,7 @@
       "haram_percentage": 0.48,
       "sector": "التجارة والتوكيلات",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": null,
@@ -27848,7 +27848,7 @@
       "haram_percentage": 0.32,
       "sector": "مقاولات استشارات هدنسية",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": null,
@@ -27963,7 +27963,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": null,
@@ -28064,7 +28064,7 @@
       "haram_percentage": 0.25,
       "sector": "مواد بناء",
       "statement_date": "2025-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": null,
@@ -28167,7 +28167,7 @@
       "haram_percentage": 0.14,
       "sector": "مواد بناء",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": null,
@@ -28269,7 +28269,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": null,
@@ -28370,7 +28370,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": null,
@@ -28485,7 +28485,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": null,
@@ -28586,7 +28586,7 @@
       "haram_percentage": null,
       "sector": "مقاولات استشارات هدنسية",
       "statement_date": "2026-09-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": null,
@@ -28701,7 +28701,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": null,
@@ -28802,7 +28802,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": null,
@@ -28903,7 +28903,7 @@
       "haram_percentage": null,
       "sector": null,
       "statement_date": null,
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": null,
@@ -29002,7 +29002,7 @@
       "haram_percentage": 4.98,
       "sector": "الطباعة",
       "statement_date": "2026-06-30",
-      "last_updated": "2026-12-08"
+      "last_updated": "2026-12-24"
     },
     "halal_invest": {
       "status": "not_listed",
