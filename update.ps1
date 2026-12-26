@@ -18,7 +18,7 @@ $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 # ======================= الإعدادات =======================
-$Version           = 'v3.3'
+$Version           = 'v3.3.1'
 $IncludeDoubtful   = $false   # true = اقبل الأسهم "المشكوك فيها" شرعياً
 $DailyDays         = 5        # عدد الجلسات اللي يتعرض تغيرها اليومي (أسبوع تداول = 5)
 $MaxDailyMove      = 21       # أقصى تغير يومي ممكن % (حد البورصة ±20%) - أكبر منه = سعر غلط أو أسهم مجانية/تجزئة
@@ -34,7 +34,11 @@ $FormulaId         = 'core-50-30-20-v20'               # بيتغير مع أي 
 $MinTraded         = 1e6      # أقل متوسط تداول يومي بالجنيه: أقل منه السهم ياخد خصم وما يطلعش "شراء"
 $IlliquidPenalty   = 25
 $WeakMarketPct     = 40       # السوق ضعيف لو أقل من النسبة دي من الأسهم فوق متوسط 50 يوم
-$TopNormal = 10; $BuyNormal = 25; $TopWeak = 5; $BuyWeak = 10   # عدد أسهم "شراء قوي" و"شراء" (تراكمي) في السوق العادي والضعيف
+# شروط التوصية (v3.3.1): بالشروط مش بعدد الأسهم، فممكن يوم كامل من غير أي توصية
+# الاختبار 2023-2026 (احتفاظ 20 جلسة بعد 0.6% عمولات): شراء قوي كسب 55% من المرات، شراء 53%، وأي سهم عادي 52%
+$BuyMin = 75; $StrongMin = 80     # أقل درجة فنية لـ "شراء" و"شراء قوي"
+$SupMaxPct = 10                   # السعر لازم يكون فوق الدعم بحد أقصى النسبة دي
+$AvoidBelow = 40                  # أقل من كده = تجنب (خسروا أكتر من 10% في 17% من المرات)
 # أوزان الترتيب القديم (لحد v3.2): بيتحسب في الخلفية للمقارنة بس
 $O_Tech = 0.40; $O_Value = 0.35; $O_Quality = 0.15; $O_Liquidity = 0.10
 # =========================================================
@@ -204,23 +208,22 @@ function Set-ShortRanks($stocks) {
     $has50 = @($ref | Where-Object { $null -ne $_.short.above50 })
     $breadth = if ($has50.Count) { [Math]::Round(100 * @($has50 | Where-Object { $_.short.above50 }).Count / $has50.Count, 0) } else { $null }
     $weak = [bool]($null -ne $breadth -and $breadth -lt $WeakMarketPct)
-    $top = if ($weak) { $TopWeak } else { $TopNormal }; $buy = if ($weak) { $BuyWeak } else { $BuyNormal }
     $i = 0
     foreach ($s in @($all | Sort-Object @{ e = { $_.short.score }; Descending = $true }, @{ e = { $_.symbol }; Descending = $false })) {
         $i++; $s.short.rank = $i
-        $s.short.label = if (-not $s.short.liquid) { 'weak' } elseif ($i -le $top) { 'strong' } elseif ($i -le $buy) { 'pos' } elseif ($i -le 0.6 * $all.Count) { 'neutral' } else { 'weak' }
+        $st = $s.short
+        $nearSup = $null -ne $st.supDist -and $st.supDist -ge 0 -and $st.supDist -le $SupMaxPct
+        # السوق الضعيف: لازم درجة الشراء القوي، والتوصية بتبقى "شراء" بس
+        $st.label = if (-not $st.liquid -or $st.score -lt $AvoidBelow) { 'weak' }
+            elseif ($nearSup -and $st.score -ge $StrongMin) { if ($weak) { 'pos' } else { 'strong' } }
+            elseif ($nearSup -and $st.score -ge $BuyMin -and -not $weak) { 'pos' }
+            else { 'neutral' }
+        $st | Add-Member nearSup ([bool]$nearSup) -Force
+        # نفس التوصية في الترتيب العام والفني
+        $s | Add-Member signal $(switch ($st.label) { 'strong' { 'sb' } 'pos' { 'b' } 'neutral' { 'w' } default { 'a' } }) -Force
     }
-    [pscustomobject]@{ breadth = $breadth; weak = $weak; limit = $WeakMarketPct; top = $top; buy = $buy }
+    [pscustomobject]@{ breadth = $breadth; weak = $weak; limit = $WeakMarketPct; buys = @($all | Where-Object { $_.short.label -in 'strong', 'pos' }).Count }
 }
-# التوصية في الترتيب العام بنفس الطريقة: بعدد الأسهم مش برقم درجة ثابت
-function Set-Signals($sorted, $market) {
-    $cnt = @($sorted).Count; $i = 0
-    foreach ($r in $sorted) {
-        $i++; $liq = $r.short -and $r.short.liquid
-        $r | Add-Member signal $(if (-not $liq) { 'a' } elseif ($i -le $market.top) { 'sb' } elseif ($i -le $market.buy) { 'b' } elseif ($i -le 0.6 * $cnt) { 'w' } else { 'a' }) -Force
-    }
-}
-
 $DataFile = Join-Path $Root 'data.js'
 
 # ------------------------------------------------------------------
@@ -810,10 +813,10 @@ foreach ($r in $results) {
     $r.scores.tech = Get-Round $core 1
     $r.PSObject.Properties.Remove('valueRaw')
 }
+Write-Log ("توصيات الشراء النهارده: {0}" -f $market.buys)
 Write-Log ("حالة السوق: {0}% من الأسهم فوق متوسط 50 يوم{1}" -f $market.breadth, $(if ($market.weak) { ' - سوق ضعيف، التوصيات مشددة' } else { '' }))
 
 $results = @($results | Sort-Object @{ e = { $_.score }; Descending = $true }, @{ e = { $_.symbol }; Descending = $false })
-Set-Signals $results $market
 $newRanks = @{}
 for ($i = 0; $i -lt $results.Count; $i++) {
     $r = $results[$i]; $rank = $i + 1
@@ -927,9 +930,15 @@ $rankEval = @(Update-Eval $snaps $evalFile $false 'مقارنة الترتيب')
 Save-Snaps $snaps $snapFile
 Save-Snaps $oldSnaps $oldSnapFile
 
+$sigSnapFile = Join-Path $Cache 'signal_snapshots.json'; $sigSnaps = @{}
+$ssf = Read-JsonFile $sigSnapFile
+if ($ssf) { foreach ($p in $ssf.PSObject.Properties) { $sigSnaps[$p.Name] = @($p.Value) } }
+$sigSnaps[$today] = @($results | Where-Object { $_.signal -in 'sb', 'b' } | ForEach-Object { $_.symbol })
+Save-Snaps $sigSnaps $sigSnapFile
+
 # نتيجة شهر (v3.3): لو اشتريت أفضل 10 يوم الترتيب واحتفظت بيهم 20 جلسة، مقابل متوسط السوق (من غير عمولات)
 #   اللي لسه ما كملش 20 جلسة بيتعرض لحد دلوقتي
-function Get-MonthResults($newS, $oldS, [string]$since) {
+function Get-MonthResults($newS, $oldS, [string]$since, $sigS) {
     $done = @($calendar | Where-Object { -not ($liveToday -and $_ -eq $todayStr) } | Sort-Object)   # من الأقدم للأحدث
     $out = @(); $seen = @{}
     foreach ($d in @(@($oldS.Keys) + @($newS.Keys) | Select-Object -Unique | Sort-Object)) {
@@ -946,13 +955,15 @@ function Get-MonthResults($newS, $oldS, [string]$since) {
         if ($ret.Count -lt 30) { continue }
         $avgTop = { param($ranks) if (-not $ranks) { return $null }; $x = @($ranks.Keys | Where-Object { $ret.ContainsKey($_) } | Sort-Object { $ranks[$_] } | Select-Object -First 10 | ForEach-Object { $ret[$_] }); if ($x.Count) { [Math]::Round(($x | Measure-Object -Average).Average, 2) } else { $null } }
         $isNew = $d -ge $since
-        $seen[$done[$bi]] = [pscustomobject]@{ date = $done[$bi]; end = $done[$ei]; sessions = $ei - $bi; done = [bool]($ei - $bi -ge 20)
+        $sigN = $null; $sigAvg = $null
+        if ($sigS.ContainsKey($d)) { $sg = @(@($sigS[$d]) | Where-Object { $_ -and $ret.ContainsKey($_) } | ForEach-Object { $ret[$_] }); $sigN = $sg.Count; if ($sg.Count) { $sigAvg = [Math]::Round(($sg | Measure-Object -Average).Average, 2) } }
+        $seen[$done[$bi]] = [pscustomobject]@{ date = $done[$bi]; end = $done[$ei]; sessions = $ei - $bi; done = [bool]($ei - $bi -ge 20); sigN = $sigN; sigAvg = $sigAvg
             newTop10 = $(if ($isNew) { & $avgTop $newS[$d] } else { $null }); oldTop10 = & $avgTop $oldS[$d]; market = [Math]::Round((@($ret.Values) | Measure-Object -Average).Average, 2) }
     }
     foreach ($k in ($seen.Keys | Sort-Object -Descending)) { $out += $seen[$k] }
     return $out
 }
-$monthEval = @(Get-MonthResults $snaps $oldSnaps $formula.since)
+$monthEval = @(Get-MonthResults $snaps $oldSnaps $formula.since $sigSnaps)
 
 # ------------------------------------------------------------------
 # 5b) مقارنة الزخم (v3.1): درجة زخم الشراء في آخر يوم قبل الجلسة مقابل الترتيب الفعلي لمكاسب الجلسة
@@ -1264,7 +1275,7 @@ $out = [pscustomobject]@{
     version = $Version
     generatedAt = (Get-Date).ToString('yyyy-MM-ddTHH:mm:ss')
     days = $tradingDays
-    weights = [pscustomobject]@{ core = $W_Core; value = $W_Value; trend = $C_Trend; support = $C_Support; calm = $C_Calm; minTraded = $MinTraded; penalty = $IlliquidPenalty; topNormal = $TopNormal; buyNormal = $BuyNormal; topWeak = $TopWeak; buyWeak = $BuyWeak }
+    weights = [pscustomobject]@{ core = $W_Core; value = $W_Value; trend = $C_Trend; support = $C_Support; calm = $C_Calm; minTraded = $MinTraded; penalty = $IlliquidPenalty; buyMin = $BuyMin; strongMin = $StrongMin; supMax = $SupMaxPct; avoidBelow = $AvoidBelow }
     market = $market
     formulaSince = $formula.since
     monthEval = $monthEval

@@ -155,7 +155,7 @@ h1 span{color:var(--accent)}
 <div class="wrap">
   <header>
     <div>
-      <h1 dir="ltr" style="text-align:right"><span>WS</span> Stock Analyzer <span class="ver">v3.3</span></h1>
+      <h1 dir="ltr" style="text-align:right"><span>WS</span> Stock Analyzer <span class="ver">v3.3.1</span></h1>
       <div class="sub">الأسهم الحلال · البورصة المصرية</div>
       <div class="sub" id="meta">جاري التحميل...</div>
     </div>
@@ -217,7 +217,7 @@ const fmt = (v, d = 2) => v == null || isNaN(v) ? '—' : Number(v).toLocaleStri
 const pct = (v, d = 1) => v == null ? '—' : `<span class="${v >= 0 ? 'pos' : 'neg'}">${v >= 0 ? '+' : ''}${fmt(v, d)}%</span>`;
 const big = v => { if (v == null) return '—'; const a = Math.abs(v); return a >= 1e9 ? fmt(v/1e9,2)+' مليار' : a >= 1e6 ? fmt(v/1e6,1)+' مليون' : a >= 1e3 ? fmt(v/1e3,0)+' ألف' : fmt(v,0); };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-// v3.3: التوصية بتيجي جاهزة مع السهم (بعدد الأسهم وحالة السوق). البيانات القديمة بتترجم بالدرجة زي الأول
+// v3.3: التوصية بتيجي جاهزة مع السهم (بشروط ثابتة، فممكن يوم من غير توصيات). البيانات القديمة بتترجم بالدرجة زي الأول
 const sigAr = {sb:'شراء قوي', b:'شراء', w:'مراقبة', a:'تجنب'}, sigColor = {sb:'#0f8a4a', b:'#3a9d5d', w:'#b7791f', a:'#c43c3c'};
 const sigKey = s => s.signal || (s.score >= 70 ? 'sb' : s.score >= 60 ? 'b' : s.score >= 48 ? 'w' : 'a');
 const signal = s => [sigKey(s), sigAr[sigKey(s)]];
@@ -258,7 +258,9 @@ function render(){
     (pxAt ? ` · الأسعار محدثة: <b>${pxAt.toLocaleString('ar-EG',{weekday:'long',hour:'2-digit',minute:'2-digit'})}</b>` : '') +
     (nr ? ` · التحديث القادم: ${nr.toLocaleString('ar-EG',{weekday:'long',hour:'2-digit',minute:'2-digit'})}` : '');
   const mk = D.market;
-  $('#market').innerHTML = mk && mk.weak ? `<div class="err"><b>⚠️ السوق ضعيف دلوقتي:</b> ${mk.breadth}% بس من الأسهم فوق متوسط 50 يوم (الحد ${mk.limit}%). التوصيات مشددة: «شراء قوي» لأول ${mk.top} أسهم بس، و«شراء» لحد المركز ${mk.buy}.</div>` : '';
+  const nBuy = D.stocks.filter(s => ['sb','b'].includes(sigKey(s))).length, wt = D.weights || {};
+  $('#market').innerHTML = !mk || !wt.buyMin ? '' : (mk.weak ? `<div class="err"><b>⚠️ السوق ضعيف دلوقتي:</b> ${mk.breadth}% بس من الأسهم فوق متوسط 50 يوم (الحد ${mk.limit}%). السهم محتاج درجة فنية ${wt.strongMin} على الأقل عشان ياخد «شراء».</div>` : '')
+    + (nBuy ? '' : `<div class="err"><b>مفيش ولا توصية شراء النهارده.</b> مفيش سهم حقق كل الشروط، وده طبيعي وبيحصل في أيام كتير. الترتيب تحت بيوريك الأقرب.</div>`);
   $('#errors').innerHTML = D.errors && D.errors.length ? `<div class="err"><b>تنبيهات أثناء التحديث (${D.errors.length}):</b><br>${D.errors.slice(0,6).map(esc).join('<br>')}</div>` : '';
   const top = D.stocks[0];
   $('#kpis').innerHTML = `
@@ -667,8 +669,8 @@ function monthBox(){
   const best = (a, b) => a == null || b == null ? '—' : signed(a - b, 2);
   return `<div class="card box" style="margin-top:12px"><h4>📅 نتيجة شهر (20 جلسة) — ده القياس الأهم</h4>
     <p class="note" style="margin:0 0 8px">لو اشتريت أفضل 10 أسهم يوم الترتيب واحتفظت بيهم شهر. «لحد دلوقتي» يعني لسه ما كملتش 20 جلسة. الأرقام من غير عمولات.</p>
-    <div class="scroll"><table class="tbl"><thead><tr><th>ترتيب يوم</th><th>المدة</th><th>النسب الجديدة</th><th>النسب القديمة</th><th>السوق</th><th>الجديدة − السوق</th><th>القديمة − السوق</th></tr></thead><tbody>
-    ${M.map(m => `<tr><td><b>${dayName(m.date)} ${dayDate(m.date)}</b></td><td class="${m.done ? '' : 'mut'}">${m.done ? 'كمل شهر' : `لحد دلوقتي (${m.sessions})`}</td><td>${pct(m.newTop10, 2)}</td><td>${pct(m.oldTop10, 2)}</td><td>${pct(m.market, 2)}</td><td>${best(m.newTop10, m.market)}</td><td>${best(m.oldTop10, m.market)}</td></tr>`).join('')}
+    <div class="scroll"><table class="tbl"><thead><tr><th>ترتيب يوم</th><th>المدة</th><th>النسب الجديدة</th><th>النسب القديمة</th><th>السوق</th><th>الجديدة − السوق</th><th>القديمة − السوق</th><th>توصيات «شراء»</th></tr></thead><tbody>
+    ${M.map(m => `<tr><td><b>${dayName(m.date)} ${dayDate(m.date)}</b></td><td class="${m.done ? '' : 'mut'}">${m.done ? 'كمل شهر' : `لحد دلوقتي (${m.sessions})`}</td><td>${pct(m.newTop10, 2)}</td><td>${pct(m.oldTop10, 2)}</td><td>${pct(m.market, 2)}</td><td>${best(m.newTop10, m.market)}</td><td>${best(m.oldTop10, m.market)}</td><td>${m.sigN == null ? '—' : m.sigN === 0 ? '<span class="mut">مفيش</span>' : `${pct(m.sigAvg, 2)} <span class="mut">(${m.sigN})</span>`}</td></tr>`).join('')}
     </tbody></table></div></div>`;
 }
 function renderEvalKeepFocus(){ const pos = $('#evQ').selectionStart; render(); const i = $('#evQ'); i.focus(); i.setSelectionRange(pos, pos); }
@@ -762,7 +764,7 @@ function renderMine(){
 
 // ---------- الترتيب الفني (v3.3): ترند + قرب من الدعم + هدوء ----------
 const pc = v => v == null ? '—' : Math.round(v*100) + '%';
-const shortLbl = {strong:['فرصة قوية','p-sb'], pos:['فرصة','p-b'], neutral:['محايد','p-n'], weak:['ضعيف','p-a']};
+const shortLbl = {strong:['شراء قوي','p-sb'], pos:['شراء','p-b'], neutral:['مراقبة','p-w'], weak:['تجنب','p-a']};
 const shortPill = st => { if (!st) return '<span class="mut">—</span>'; const [l,c] = st.liquid === false ? ['سيولة ضعيفة','p-a'] : (shortLbl[st.label] || shortLbl.neutral); return `<span class="pill ${c}">${l}</span>`; };
 const shortScore = st => st ? `<span class="score" style="background:${sigColor[{strong:'sb', pos:'b', neutral:'w', weak:'a'}[st.label] || 'w']}">${fmt(st.score,0)}</span>` : '—';
 const shortMove = st => { if (!st || st.prevRank == null || st.rank == null) return ''; const d = st.prevRank - st.rank; return d === 0 ? '' : `<span class="chg ${d>0?'pos':'neg'}">${d>0?'▲':'▼'}${Math.abs(d)}</span>`; };
@@ -784,7 +786,7 @@ function renderShort(){
   const table = rows.length ? shortTable_(rows, th, showDaily, days) : '';
   $('#view').innerHTML = `
   <div class="kpis" style="margin-bottom:12px">
-    <div class="kpi"><div class="l">فرص قوية / فرص</div><div class="v"><span class="pos">${nStrong}</span> <small>/</small> ${nPos}</div></div>
+    <div class="kpi"><div class="l">شراء قوي / شراء</div><div class="v"><span class="pos">${nStrong}</span> <small>/</small> ${nPos}</div></div>
     <div class="kpi"><div class="l">الأعلى في الترتيب الفني</div><div class="v" style="cursor:pointer" onclick="openDrawer('${best.symbol}')">${best.symbol} <small>${fmt(best.short.score,0)}</small></div></div>
     <div class="kpi"><div class="l">حالة السوق</div><div class="v" style="color:var(${D.market?.weak ? '--warn' : '--pos'})">${D.market ? (D.market.weak ? 'ضعيف' : 'عادي') : '—'}</div><div class="mut" style="font-size:12.5px">${D.market?.breadth ?? '—'}% من الأسهم فوق متوسط 50 يوم</div></div>
   </div>
@@ -826,11 +828,20 @@ function shortTable_(rows, th, showDaily, days){
     <td>${shortScore(st)}</td><td>${shortPill(st)}</td>
     ${side ? `<td class="hide-sm"><span class="rk">#${s.rank}</span></td><td class="hide-sm">${momCell(s.momentum)}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>`;
 }
+function whyBuy(st){
+  const w = D.weights || {}, weak = D.market?.weak; if (!w.buyMin) return '';
+  const need = weak ? w.strongMin : w.buyMin;
+  const c = [[st.score >= need, `الدرجة ${need} أو أكتر${weak ? ' (السوق ضعيف)' : ''}`, fmt(st.score,1)],
+             [!!st.nearSup, `فوق الدعم بـ ${w.supMax}% بالكتير`, st.supDist == null ? '—' : `${st.supDist >= 0 ? 'فوقه' : 'تحته'} ${fmt(Math.abs(st.supDist),1)}%`],
+             [st.liquid !== false, 'سيولة كفاية', st.liquid === false ? 'ضعيفة' : 'تمام']];
+  return `<div style="margin-top:10px"><b style="font-size:13px">شروط «شراء»</b>${c.map(([ok,l,v]) => `<div class="chk"><span class="${ok?'pos':'neg'}">${ok?'✓':'✗'}</span><span>${l}</span><b>${v}</b></div>`).join('')}</div>`;
+}
 function shortBox(st){
   if (!st) return '';
   return `<div class="box"><h4>الترتيب الفني <span class="pill p-n">#${st.rank ?? '—'}</span> ${shortPill(st)} <span class="mut" style="font-weight:400">${fmt(st.score,0)} / 100</span></h4>
     ${(st.parts||[]).map(p => `<div class="chk"><span class="${p.pts >= p.max*0.6 ? 'pos' : p.pts > 0 ? '' : 'mut'}">${p.pts >= p.max*0.6 ? '▲' : p.pts > 0 ? '●' : '▼'}</span><span>${esc(p.name)} <span class="mut">${esc(p.detail)}</span></span><b>${fmt(p.pts,0)}/${p.max}</b></div>`).join('')}
     ${st.penalty > 0 ? `<div class="chk"><span class="neg">−</span><span>خصم السيولة <span class="mut">متوسط تداوله أقل من مليون جنيه في اليوم</span></span><b class="neg">−${st.penalty}</b></div>` : ''}
+    ${whyBuy(st)}
     <div class="kv" style="margin-top:8px"><span>دعم / مقاومة (Pivot شهري)</span><span>${st.support ?? '—'} / ${st.resistance ?? '—'}</span><span>التذبذب اليومي (ATR)</span><span>${st.atrPct != null ? st.atrPct + '%' : '—'}</span></div></div>`;
 }
 
@@ -845,7 +856,8 @@ function renderMethod(){
   <p><b>3. التحليل الفني</b> — من <a href="https://www.tradingview.com/markets/stocks-egypt/" target="_blank">TradingView</a>: تقييم TradingView المجمّع (26 مؤشر: متوسطات متحركة + مذبذبات) على 5 فريمات (ساعة، 4 ساعات، يومي، أسبوعي، شهري)، بالإضافة لـ 18 فحص خاص: EMA20/50/200، MACD، RSI، ADX/DMI، Stochastic، CCI، Williams %R، AO، Momentum، Ichimoku، Parabolic SAR، Bollinger، Ultimate Osc، أداء شهر و3 شهور، وحجم التداول.</p>
   <p><b>الدرجة الفنية</b> = الترند ${pc(w.trend)} (متوسطات 20 و50 و200، MACD، DMI، RSI، أداء الأسبوع والشهر و3 شهور) + القرب من الدعم الشهري ${pc(w.support)} + هدوء الحركة ${pc(w.calm)} (التذبذب اليومي ATR). كل جزء بيقارن السهم بباقي الأسهم في نفس اليوم. ودي درجة تبويب «الترتيب الفني».</p>
   <p><b>الدرجة النهائية</b> = الدرجة الفنية ${pc(w.core)} + القيمة العادلة ${pc(w.value)}. الجودة المالية والسيولة بيظهروا للمعلومة بس. السهم اللي متوسط تداوله أقل من مليون جنيه في اليوم بيتخصم منه ${w.penalty} نقطة من الدرجة الفنية وما بيطلعش «شراء».</p>
-  <p><b>التوصية</b> بعدد الأسهم مش برقم ثابت: «شراء قوي» لأول ${w.topNormal}، و«شراء» لحد المركز ${w.buyNormal}. لو السوق ضعيف (أقل من ${D.market?.limit ?? 40}% من الأسهم فوق متوسط 50 يوم): أول ${w.topWeak} بس، و«شراء» لحد ${w.buyWeak}. وبعدهم «مراقبة» لحد 60% من القايمة، والباقي «تجنب».</p>
+  <p><b>التوصية</b> بشروط مش بعدد، وهي نفسها في الترتيب العام والفني، فممكن يوم كامل من غير أي «شراء»:<br>• <b>شراء قوي:</b> الدرجة الفنية ${w.strongMin} أو أكتر، والسعر فوق الدعم الشهري بـ ${w.supMax}% بالكتير، والسوق مش ضعيف.<br>• <b>شراء:</b> نفس الشروط بدرجة ${w.buyMin} أو أكتر.<br>• <b>لو السوق ضعيف</b> (أقل من ${D.market?.limit ?? 40}% من الأسهم فوق متوسط 50 يوم): لازم درجة ${w.strongMin}، والتوصية بتبقى «شراء» بس.<br>• <b>تجنب:</b> الدرجة الفنية أقل من ${w.avoidBelow} أو السيولة ضعيفة. والباقي <b>مراقبة</b>.</p>
+  <p><b>التوصية بتكسب قد إيه؟</b> في اختبار 2023 لـ 2026 (احتفاظ 20 جلسة وبعد 0.6% عمولات): «شراء قوي» كسب في 55% من المرات و«شراء» في 53%، والسهم العادي 52%. الفرق الأوضح في الخسارة الكبيرة: 6% من التوصيات خسرت أكتر من 10%، مقابل 14% للسهم العادي. يعني حوالي نص التوصيات بتخسر.</p>
   <p><b>النسب جت منين؟</b> من اختبار 108 سهم من 2023 لحد 24/12/2026، باحتفاظ شهر وأفضل 10 أسهم، من غير عمولات. الجزء الفني زاد عن متوسط السوق في 2023 و2024 و2026 ونقص شوية في 2025، وخسايره الكبيرة كانت أقل. القيمة العادلة مالهاش تاريخ يتختبر عليه. ودي نتيجة ماضي ومش ضمان للي جاي.</p>
   <p><b>زخم الشراء (0-100)</b> — مؤشر منفصل ما بيدخلش في الدرجة: حجم التداول مع الصعود 20 + تدفق الفلوس (CMF و MFI) 20 + قوة الترند ADX/DMI 15 + MACD 15 + RSI 10 + الاتجاه (EMA20/EMA50) 10 + اختراق قمة الشهر 10. بيتحدث مع تحديث الأسعار الساعة 12 والتحديث الكامل. 🚀 = السعر عند قمة الشهر أو فوقها، بحجم 1.5 ضعف المتوسط أو أكتر، والسهم طالع.</p>
   <p class="note">⚠️ هذه أداة مساعدة آلية تعتمد على بيانات من مواقع خارجية وقد تكون متأخرة أو غير دقيقة، وليست نصيحة استثمارية أو فتوى شرعية. راجع بنفسك قبل أي قرار.</p></div>`;
