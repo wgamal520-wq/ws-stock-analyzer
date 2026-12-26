@@ -155,7 +155,7 @@ h1 span{color:var(--accent)}
 <div class="wrap">
   <header>
     <div>
-      <h1 dir="ltr" style="text-align:right"><span>WS</span> Stock Analyzer <span class="ver">v3.3.1</span></h1>
+      <h1 dir="ltr" style="text-align:right"><span>WS</span> Stock Analyzer <span class="ver">v3.3.2</span></h1>
       <div class="sub">الأسهم الحلال · البورصة المصرية</div>
       <div class="sub" id="meta">جاري التحميل...</div>
     </div>
@@ -459,7 +459,29 @@ function thndrLots(){
   if (imp && (!pc.length || imp.fileTime >= pcTime)) return { lots: imp.lots, info: { file: imp.file, modified: imp.modified, closed: imp.closed, open: imp.open, via: 'browser' } };
   return { lots: pc, info: pcInfo ? { ...pcInfo, via: 'pc' } : null };
 }
-const allHoldings = () => [...thndrLots().lots, ...loadHoldings()];
+// ---- عملياتي (v3.3.2): بيع وشراء بتسجلهم بنفسك، وبيتطبقوا فوق ملف ثندر (الأقدم شراءً بيتباع الأول) ----
+const TRADES_KEY = 'egx-my-trades';
+function loadTrades(){ try { const t = JSON.parse(localStorage.getItem(TRADES_KEY) || '[]'); return Array.isArray(t) ? t : []; } catch(e){ return []; } }
+function saveTrades(t){ try { localStorage.setItem(TRADES_KEY, JSON.stringify(t)); return true; } catch(e){ return false; } }
+function myPortfolio(){
+  const { lots: base, info } = thndrLots(), lots = base.map(l => ({ ...l }));
+  // العملية اللي قبل تاريخ ملف ثندر مفروض تكون جواه، فما بتتحسبش مرتين
+  const cover = info ? info.modified.slice(0, 10) : '', fileAt = info ? new Date(info.modified.replace(' ', 'T')).getTime() : 0;
+  const trades = loadTrades().map(t => ({ ...t, covered: !!cover && (t.date < cover || (t.date === cover && t.id <= fileAt)) }));
+  trades.filter(t => !t.covered).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.side === b.side ? a.id - b.id : a.side === 'buy' ? -1 : 1)).forEach(t => {
+    if (t.side === 'buy') { lots.push({ id: 'm' + t.id, src: 'trade', sym: t.sym, qty: t.qty, buyDate: t.date, buyPrice: t.price, sellDate: '', sellPrice: '', divs: 0 }); return; }
+    let rem = t.qty;
+    for (const l of lots.filter(l => l.sym === t.sym && !l.sellDate && l.qty > 0).sort((a, b) => (a.buyDate || '') < (b.buyDate || '') ? -1 : (a.buyDate || '') > (b.buyDate || '') ? 1 : 0)) {
+      if (rem <= 1e-9) break;
+      const take = Math.min(rem, l.qty); rem -= take;
+      if (take >= l.qty - 1e-9) { l.sellDate = t.date; l.sellPrice = t.price; }
+      else { l.qty -= take; lots.push({ ...l, id: l.id + 's' + t.id, qty: take, sellDate: t.date, sellPrice: t.price }); }
+    }
+    t.short = rem > 1e-9 ? rem : 0;
+  });
+  return { lots, info, trades };
+}
+const allHoldings = () => [...myPortfolio().lots, ...loadHoldings()];
 function saveHoldings(){ try{ localStorage.setItem('egx-holdings', JSON.stringify(holdings)); }catch(e){} }
 const daysBetween = (a,b) => Math.max(1, Math.round((new Date(b+'T12:00:00') - new Date(a+'T12:00:00')) / 86400000));
 const todayStr = () => new Date().toISOString().slice(0,10);
@@ -550,7 +572,7 @@ function renderPurif(){
       <td class="grp2">${prc(c.P.h)}</td>
       <td class="grp2"><b>${money(c.hAmt)}</b>${c.hNC ? ncTag('اسهم حلال') : ''}</td>
       <td class="grp2">${money(c.aAmt)}<div class="nm">${c.P.aaoifi!=null?fmt(c.P.aaoifi,5)+' ج/سهم/سنة':''}</div></td>
-      <td>${h.src === 'thndr' ? '<span class="pill p-n" title="من ملف ثندر">ثندر</span>' : `<button class="btn" style="padding:2px 8px" onclick="delHolding(${h.id})" title="حذف">✕</button>`}</td></tr>`).join('')}
+      <td>${h.src ? `<span class="pill p-n" title="${h.src === 'thndr' ? 'من ملف ثندر' : 'من العمليات اللي سجلتها في تاب أسهمي'}">${h.src === 'thndr' ? 'ثندر' : 'مسجل'}</span>` : `<button class="btn" style="padding:2px 8px" onclick="delHolding(${h.id})" title="حذف">✕</button>`}</td></tr>`).join('')}
       <tr class="totrow"><td colspan="5"><b>الإجمالي</b></td><td>${money(tot('gain'))}</td><td>${money(rows.reduce((a,r)=>a+(+r.h.divs||0),0))}</td>
         <td class="grp"></td><td class="grp"><b>${money(tot('kAmt'))}</b></td><td class="grp2"></td><td class="grp2"><b>${money(tot('hAmt'))}</b></td><td class="grp2"><b>${money(tot('aAmt'))}</b></td><td></td></tr>
     </tbody></table></div>
@@ -703,63 +725,162 @@ async function importThndr(input){
   } catch (e) { msg.className = 'neg'; msg.textContent = 'ما قدرتش أقرا الملف: ' + (e.message || e); }
   input.value = '';
 }
-function renderMine(){
+let mineView = 'now', mineQ = '', mineSide = '';
+const symOk = s => /^[A-Z0-9.]{1,12}$/.test(s);
+const qf = q => fmt(q, Number.isInteger(+q) ? 0 : 2);
+const gainTxt = v => v == null ? '—' : `<span class="${v >= 0 ? 'pos' : 'neg'}">${v >= 0 ? '+' : ''}${money(v)}</span>`;
+const stockName = sym => D.stocks.find(s => s.symbol === sym)?.name || D.purif?.[sym]?.name || (D.excluded || []).find(e => e.symbol === sym)?.name || '';
+const stockPrice = sym => D.stocks.find(s => s.symbol === sym)?.price ?? D.purif?.[sym]?.price ?? null;
+const heldQty = sym => myPortfolio().lots.filter(l => l.sym === sym && !l.sellDate).reduce((a, l) => a + (+l.qty || 0), 0);
+// كل الأوامر: القطع اللي اتقسمت وقت البيع بترجع تتجمع في عملية واحدة
+function myOps(lots){
+  const m = {};
+  lots.forEach(l => {
+    const q = +l.qty || 0;
+    if (l.buyDate) { const o = m[`b|${l.sym}|${l.buyDate}|${l.buyPrice}`] ||= { side: 'buy', sym: l.sym, date: l.buyDate, price: +l.buyPrice, qty: 0, gain: null }; o.qty += q; }
+    if (l.sellDate) { const o = m[`s|${l.sym}|${l.sellDate}|${l.sellPrice}`] ||= { side: 'sell', sym: l.sym, date: l.sellDate, price: +l.sellPrice, qty: 0, cost: 0, gain: 0 };
+      o.qty += q; o.cost += q * l.buyPrice; o.gain += q * (l.sellPrice - l.buyPrice); }
+  });
+  return Object.values(m).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : a.side === b.side ? 0 : a.side === 'sell' ? -1 : 1);
+}
+const opRow = (o, withSym) => `<tr>${withSym ? `<td><div class="sym">${esc(o.sym)}</div><div class="nm">${esc(stockName(o.sym))}</div></td>` : ''}<td>${esc(o.date)}</td>
+  <td><span class="pill ${o.side === 'buy' ? 'p-b' : 'p-a'}">${o.side === 'buy' ? 'شراء' : 'بيع'}</span></td><td>${qf(o.qty)}</td><td>${fmt(o.price, o.price < 10 ? 3 : 2)}</td><td>${money(o.qty * o.price)}</td>
+  <td>${o.side === 'sell' ? `${gainTxt(o.gain)}<div class="chg">${pct(o.cost ? o.gain / o.cost * 100 : null, 1)}</div>` : '<span class="mut">—</span>'}</td></tr>`;
+function myTradesBox(sym){
+  const ops = myOps(myPortfolio().lots.filter(l => l.sym === sym)); if (!ops.length) return '';
+  const real = ops.reduce((a, o) => a + (o.gain || 0), 0), held = heldQty(sym);
+  return `<div class="box"><h4>عملياتك على السهم</h4><p class="note" style="margin:0 0 8px">${held ? `معاك دلوقتي <b>${qf(held)}</b> سهم · ` : 'مش معاك دلوقتي · '}مكسبك من البيع: ${gainTxt(real)}</p>
+    <div class="scroll"><table class="tbl"><thead><tr><th>التاريخ</th><th>العملية</th><th>الكمية</th><th>السعر</th><th>القيمة</th><th>المكسب</th></tr></thead><tbody>${ops.slice(0, 30).map(o => opRow(o, false)).join('')}</tbody></table></div></div>`;
+}
+function prefillTrade(side, sym){
+  $('#tSide').value = side; $('#tSym').value = sym; const p = stockPrice(sym), q = heldQty(sym);
+  if (side === 'sell' && q) $('#tQty').value = q; if (p != null) $('#tPrice').value = p;
+  $('#tErr').textContent = side === 'sell' ? 'راجع الكمية والسعر اللي بعت بيهم فعلاً، وبعدها دوس تسجيل.' : ''; $('#tSym').scrollIntoView({ block: 'center' });
+}
+function addTrade(){
+  const side = $('#tSide').value, sym = ($('#tSym').value.split(' ')[0] || '').trim().toUpperCase(), qty = +$('#tQty').value, price = +$('#tPrice').value, date = $('#tDate').value;
+  const { info } = thndrLots(), known = D.purif?.[sym] || D.stocks.some(s => s.symbol === sym) || heldQty(sym) > 0;
+  let err = !symOk(sym) || !known ? 'اختار السهم من القايمة' : !(qty > 0) ? 'اكتب الكمية' : !(price > 0) ? 'اكتب السعر' : !date ? 'اختار التاريخ' : date > localDate() ? 'التاريخ لسه ما جاش' : '';
+  if (!err && info && date < info.modified.slice(0, 10)) err = `ملف ثندر بتاعك لحد ${info.modified.slice(0, 10)}، فالعملية دي مفروض تكون جواه.`;
+  const t = { id: Date.now(), side, sym, qty, price, date }, old = loadTrades();
+  if (!err) { if (!saveTrades([...old, t])) err = 'المتصفح ما قدرش يحفظ العملية.';
+    else if (myPortfolio().trades.some(x => x.short)) { saveTrades(old); err = `الكمية أكبر من اللي معاك في التاريخ ده (معاك دلوقتي ${qf(heldQty(sym))} من ${sym}).`; } }
+  if (err) { $('#tErr').textContent = err; return; }
+  ['#tSym', '#tQty', '#tPrice'].forEach(q => $(q).value = ''); render(); $('#mineMsg').textContent = `اتسجل: ${side === 'buy' ? 'شراء' : 'بيع'} ${qf(qty)} ${sym} ✓`;
+}
+function delTrade(id){
+  const old = loadTrades(); saveTrades(old.filter(t => t.id !== id));
+  if (myPortfolio().trades.some(x => x.short)) { saveTrades(old); $('#mineMsg').className = 'neg'; $('#mineMsg').textContent = 'ما ينفعش تمسح الشراء ده لأن فيه بيع مسجل بعده معتمد عليه. امسح البيع الأول.'; return; }
+  render();
+}
+// نقل أسهمك لجهاز تاني: ملف واحد فيه الأساس (ثندر) والعمليات اللي سجلتها
+function exportMine(){
   const { lots, info } = thndrLots();
-  const open = [...lots.filter(h => !h.sellDate), ...loadHoldings().filter(h => !h.sellDate).map(h => ({ ...h, src: 'manual' }))];
+  const data = { type: 'ws-portfolio', v: 1, base: info ? { file: info.file, modified: info.modified, fileTime: new Date(info.modified.replace(' ', 'T')).getTime(), closed: info.closed, open: info.open, lots } : null, trades: loadTrades(), manual: loadHoldings() };
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })); a.download = `ws-portfolio-${localDate()}.json`; a.click();
+}
+function importMineJson(txt){
+  const d = JSON.parse(txt); if (d.type !== 'ws-portfolio') throw new Error('ده مش ملف أسهمي من البرنامج');
+  const okT = (Array.isArray(d.trades) ? d.trades : []).filter(t => ['buy', 'sell'].includes(t.side) && symOk(t.sym) && +t.qty > 0 && +t.price > 0 && /^\d{4}-\d\d-\d\d$/.test(t.date) && Number.isFinite(t.id)).map(({ id, side, sym, qty, price, date }) => ({ id, side, sym, qty: +qty, price: +price, date }));
+  const cur = getThndrImport();
+  if (d.base && Array.isArray(d.base.lots) && (!cur || d.base.fileTime >= cur.fileTime)) {
+    const lots = d.base.lots.filter(l => symOk(l.sym)).map((l, i) => ({ id: 't' + (i + 1), src: 'thndr', sym: l.sym, qty: +l.qty, buyDate: String(l.buyDate || '').slice(0, 10), buyPrice: +l.buyPrice, sellDate: String(l.sellDate || '').slice(0, 10), sellPrice: l.sellDate ? +l.sellPrice : '', divs: +l.divs || 0 }));
+    localStorage.setItem(THNDR_KEY, JSON.stringify({ file: String(d.base.file), fileTime: +d.base.fileTime, importedAt: new Date().toISOString(), modified: String(d.base.modified).slice(0, 16), closed: lots.filter(l => l.sellDate).length, open: lots.filter(l => !l.sellDate).length, lots }));
+  }
+  const byId = Object.fromEntries([...loadTrades(), ...okT].map(t => [t.id, t])); if (!saveTrades(Object.values(byId))) throw new Error('المتصفح ما قدرش يحفظ');
+  const man = (Array.isArray(d.manual) ? d.manual : []).filter(h => symOk(h.sym) && Number.isFinite(h.id)), ids = new Set(loadHoldings().map(h => h.id));
+  man.forEach(h => { if (!ids.has(h.id)) holdings.push(h); }); saveHoldings();
+}
+async function importMine(input){
+  const f = input.files[0]; if (!f) return;
+  if (/\.xlsx$/i.test(f.name)) return importThndr(input);
+  try { importMineJson(await f.text()); render(); $('#mineMsg').textContent = 'اتنقلت أسهمك وعملياتك ✓'; }
+  catch (e) { $('#mineMsg').className = 'neg'; $('#mineMsg').textContent = 'ما قدرتش أقرا الملف: ' + (e.message || e); }
+  input.value = '';
+}
+function renderMine(){
+  const { lots, info, trades } = myPortfolio();
+  const all = [...lots, ...loadHoldings().map(h => ({ ...h, src: 'manual' }))], open = all.filter(h => !h.sellDate);
   const S = Object.fromEntries(D.stocks.map(s => [s.symbol, s])), P = D.purif || {}, X = Object.fromEntries((D.excluded || []).map(e => [e.symbol, e]));
   const by = {};
-  open.forEach(h => { const g = by[h.sym] ||= { sym: h.sym, qty: 0, cost: 0, first: null, lots: 0, manual: false };
-    g.qty += +h.qty || 0; g.cost += (+h.qty || 0) * (+h.buyPrice || 0); g.lots++; if (h.src === 'manual') g.manual = true;
+  open.forEach(h => { const g = by[h.sym] ||= { sym: h.sym, qty: 0, cost: 0, first: null, manual: false };
+    g.qty += +h.qty || 0; g.cost += (+h.qty || 0) * (+h.buyPrice || 0); if (h.src === 'manual') g.manual = true;
     if (h.buyDate && (!g.first || h.buyDate < g.first)) g.first = h.buyDate; });
   const rows = Object.values(by).map(g => {
     const s = S[g.sym], p = P[g.sym], price = s?.price ?? p?.price ?? null, chg = s?.change ?? null;
     const value = price != null ? price * g.qty : null, pl = value != null ? value - g.cost : null;
     return { ...g, s, price, chg, avg: g.qty ? g.cost / g.qty : null, value, pl, plPct: pl != null && g.cost ? pl / g.cost * 100 : null,
       today: price != null && chg != null ? g.qty * price * chg / (100 + chg) : null,
-      verdict: s ? s.shariah.verdict : (p?.verdict || X[g.sym]?.reason || 'not_screened'), name: s?.name || p?.name || X[g.sym]?.name || '' };
+      verdict: s ? s.shariah.verdict : (p?.verdict || X[g.sym]?.reason || 'not_screened'), name: stockName(g.sym) };
   }).sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
-  const sum = k => rows.reduce((a, r) => a + (r[k] || 0), 0);
-  const tv = sum('value'), tc = sum('cost'), tpl = tv - tc, ttoday = sum('today');
+  const priced = rows.filter(r => r.value != null), sum = (a, k) => a.reduce((x, r) => x + (r[k] || 0), 0);
+  const tv = sum(priced, 'value'), tc = sum(priced, 'cost'), tpl = tv - tc, ttoday = sum(rows, 'today');
+  const ops = myOps(all), sells = ops.filter(o => o.side === 'sell'), real = sum(sells, 'gain'), won = sells.filter(o => o.gain > 0).length;
   const bad = rows.filter(r => !['compliant', 'no_loans'].includes(r.verdict)), avoid = rows.filter(r => r.s && signal(r.s)[0] === 'a');
-  const src = info ? `📥 من ثندر: <b>${esc(info.file)}</b> · آخر تعديل للملف ${esc(info.modified)} · ${info.via === 'browser' ? 'مستورد في المتصفح ده' : 'من فولدر thndr على الكمبيوتر'}` : 'لسه مفيش ملف ثندر.';
-  const old = info && (Date.now() - new Date(info.modified.replace(' ', 'T'))) / 86400000 > 3;
+  const active = trades.filter(t => !t.covered), covered = trades.length - active.length;
+  const src = info ? `📥 الأساس: <b>${esc(info.file)}</b> لحد ${esc(info.modified.slice(0, 10))}${active.length ? ` · وفوقه <b>${active.length}</b> عملية سجلتها بنفسك` : ''}${covered ? ` · ${covered} عملية مسجلة تاريخها جوه مدة الملف فما اتحسبتش مرتين` : ''}` : `${active.length ? `<b>${active.length}</b> عملية سجلتها بنفسك.` : 'لسه مفيش أسهم. سجل أول عملية، أو استورد ملف.'}`;
+  const lastAt = [info?.modified.slice(0, 10), ...active.map(t => t.date)].filter(Boolean).sort().pop();
+  const age = lastAt ? Math.round((new Date(localDate() + 'T12:00:00') - new Date(lastAt + 'T12:00:00')) / 86400000) : 0;
   const head = `<div class="card box" style="margin-bottom:12px">
-    <h4>💼 أسهمي — الأسهم اللي معاك دلوقتي</h4>
+    <h4>💼 أسهمي</h4>
     <p class="note" style="margin:0 0 8px">${src}</p>
-    ${old ? `<div class="err">⏰ ملف ثندر عمره ${Math.round((Date.now() - new Date(info.modified.replace(' ', 'T'))) / 86400000)} يوم. لو اشتريت أو بعت من ساعتها، صدّر ملف جديد من ثندر واستورده هنا.</div>` : ''}
+    ${age > 7 ? `<div class="err">⏰ آخر عملية عندي من ${age} يوم. لو اشتريت أو بعت بعد ${esc(lastAt)}، سجل العمليات دي هنا عشان أرقامك تبقى صح.</div>` : ''}
+    <b style="font-size:13.5px">سجل عملية جديدة</b>
+    <div class="hform">
+      <label>العملية<select id="tSide" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:7px 10px;font:inherit"><option value="buy">اشتريت</option><option value="sell">بعت</option></select></label>
+      <label>السهم<input id="tSym" list="tSymList" placeholder="الرمز أو الاسم" autocomplete="off"></label>
+      <datalist id="tSymList">${[...rows.map(r => r.sym), ...Object.keys(P).filter(s => !by[s])].map(s => `<option value="${esc(s)} — ${esc(stockName(s))}">`).join('')}</datalist>
+      <label>الكمية<input id="tQty" type="number" inputmode="decimal" min="0" step="any"></label>
+      <label>السعر (ج)<input id="tPrice" type="number" inputmode="decimal" min="0" step="any"></label>
+      <label>التاريخ<input id="tDate" type="date" value="${localDate()}" max="${localDate()}"></label>
+      <button class="btn" style="background:var(--accent);color:#fff;border-color:var(--accent);align-self:end" onclick="addTrade()">تسجيل</button>
+    </div>
+    <div id="tErr" class="neg" style="font-size:12.5px;min-height:18px"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <label class="btn" style="background:var(--accent);color:#fff;border-color:var(--accent)">📥 استيراد ملف ثندر (Excel)<input type="file" id="thndrFile" accept=".xlsx" style="display:none" onchange="importThndr(this)"></label>
+      <label class="btn">📥 استيراد ملف (Excel أو نسخة أسهمي)<input type="file" id="thndrFile" accept=".xlsx,.json" style="display:none" onchange="importMine(this)"></label>
+      <button class="btn" onclick="exportMine()">📤 نسخة لجهاز تاني</button>
       ${getThndrImport() ? '<button class="btn" onclick="clearThndrImport()">مسح الملف المستورد</button>' : ''}
       <span id="mineMsg" class="note"></span>
     </div>
-    <p class="note" style="margin:8px 0 0">الملف بيتقري جوه المتصفح بس وبيتحفظ فيه، وما بيترفعش لأي مكان. الأسعار والتحليل من آخر تحديث للبرنامج. العمليات اللي ضفتها يدوي في "نسب التطهير" ولسه ما اتباعتش بتظهر هنا كمان.</p></div>`;
-  if (!rows.length) { $('#view').innerHTML = head + '<div class="card empty">مفيش أسهم معاك في ملف ثندر. استورد ملف ثندر فيه شيت Holdings.</div>'; return; }
+    <p class="note" style="margin:8px 0 0">كل حاجة بتتحفظ في المتصفح ده بس وما بتترفعش لأي مكان. عشان تشوف نفس الأسهم على جهاز تاني، دوس «نسخة لجهاز تاني» هنا واستورد الملف هناك.</p></div>
+  <div class="tabs" style="margin-bottom:12px">${[['now', 'معايا دلوقتي'], ['log', 'سجل البيع والشراء'], ['sum', 'ملخص كل سهم']].map(([k, l]) => `<button class="tab ${mineView === k ? 'on' : ''}" onclick="mineView='${k}';render()">${l}</button>`).join('')}</div>`;
   const vc = v => ['compliant', 'no_loans'].includes(v) ? 'pos' : v === 'doubtful' ? '' : 'neg';
-  $('#view').innerHTML = head + `
-  <div class="kpis" style="margin-bottom:12px">
-    <div class="kpi"><div class="l">قيمة أسهمك دلوقتي</div><div class="v">${money(tv)}</div><div class="mut" style="font-size:12.5px">${rows.length} سهم · التكلفة ${money(tc)}</div></div>
-    <div class="kpi"><div class="l">الربح / الخسارة</div><div class="v"><span class="${tpl >= 0 ? 'pos' : 'neg'}">${tpl >= 0 ? '+' : ''}${money(tpl)}</span></div><div style="font-size:12.5px">${pct(tc ? tpl / tc * 100 : null, 2)}</div></div>
-    <div class="kpi"><div class="l">تغير النهارده</div><div class="v"><span class="${ttoday >= 0 ? 'pos' : 'neg'}">${ttoday >= 0 ? '+' : ''}${money(ttoday)}</span></div><div style="font-size:12.5px">${pct(tv - ttoday ? ttoday / (tv - ttoday) * 100 : null, 2)}</div></div>
-    <div class="kpi"><div class="l">تنبيهات</div><div class="v" style="font-size:18px">${bad.length || avoid.length ? `${bad.length ? `<span class="neg">${bad.length} مش متوافق شرعياً</span>` : ''}${bad.length && avoid.length ? '<br>' : ''}${avoid.length ? `<span style="color:var(--warn)">${avoid.length} توصيته تجنب</span>` : ''}` : '<span class="pos">مفيش ✓</span>'}</div></div>
-  </div>
-  <div class="card scroll"><table class="tbl"><thead><tr>
-    <th>السهم</th><th>الكمية</th><th>متوسط الشراء</th><th>السعر</th><th>القيمة</th><th>الوزن</th><th>الربح/الخسارة</th><th>اليوم</th>
-    <th>الترتيب</th><th>الدرجة</th><th>التوصية</th><th>زخم الشراء</th><th>الصعود المتوقع</th><th>الحكم الشرعي</th>
-  </tr></thead><tbody>${rows.map(r => { const sg = r.s ? signal(r.s) : null; return `<tr class="row" ${r.s ? `onclick="openDrawer('${r.sym}')"` : ''}>
-    <td><div class="sym">${r.sym}${r.manual ? ' <span class="pill p-n" title="من الإضافة اليدوية">يدوي</span>' : ''}</div><div class="nm">${esc(r.name)}${r.first ? ` · من ${r.first}` : ''}</div></td>
-    <td>${fmt(r.qty, 0)}</td><td>${fmt(r.avg, r.avg < 10 ? 3 : 2)}</td><td>${r.price != null ? fmt(r.price, r.price < 10 ? 3 : 2) : '—'}</td>
-    <td>${money(r.value)}</td><td>${tv && r.value != null ? fmt(r.value / tv * 100, 1) + '%' : '—'}</td>
-    <td>${r.pl == null ? '—' : `<span class="${r.pl >= 0 ? 'pos' : 'neg'}">${r.pl >= 0 ? '+' : ''}${money(r.pl)}</span><div class="chg">${pct(r.plPct, 1)}</div>`}</td>
-    <td>${pct(r.chg, 2)}</td>
-    <td>${r.s ? `<span class="rk">#${r.s.rank}</span> ${rankChange(r.s)}` : '<span class="mut">—</span>'}</td>
-    <td>${r.s ? `<span class="score" style="background:${stockColor(r.s)}">${fmt(r.s.score, 1)}</span>` : '—'}</td>
-    <td>${sg ? `<span class="pill p-${sg[0]}">${sg[1]}</span>` : '<span class="mut">مش في التحليل</span>'}</td>
-    <td>${r.s ? momCell(r.s.momentum) : '—'}</td>
-    <td>${r.s ? pct(r.s.fair?.upside) : '—'}</td>
-    <td><span class="${vc(r.verdict)}">${verdictAr[r.verdict] || r.verdict}</span>${vc(r.verdict) === 'neg' ? ' ⚠' : ''}</td></tr>`; }).join('')}
-    <tr class="totrow"><td colspan="4"><b>الإجمالي</b></td><td><b>${money(tv)}</b></td><td>100%</td><td><span class="${tpl >= 0 ? 'pos' : 'neg'}"><b>${tpl >= 0 ? '+' : ''}${money(tpl)}</b></span></td><td colspan="7"></td></tr>
-  </tbody></table></div>
-  <p class="note">الربح/الخسارة محسوبة على سعر آخر تحديث، من غير عمولات. السهم اللي "مش في التحليل" يعني مستبعد شرعياً أو مش مدرج في الفحص، وسعره من بيانات الفحص الشرعي. دوس على أي سهم عشان تشوف تحليله.</p>`;
+  const kpi = (l, v, n = '') => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div>${n ? `<div style="font-size:12.5px">${n}</div>` : ''}</div>`;
+  const kpis = `<div class="kpis" style="margin-bottom:12px">
+    ${kpi('قيمة أسهمك دلوقتي', money(tv), `<span class="mut">${rows.length} سهم · التكلفة ${money(tc)}</span>`)}
+    ${kpi('مكسب اللي معاك', gainTxt(tpl), pct(tc ? tpl / tc * 100 : null, 2))}
+    ${kpi('مكسب اللي بعته', gainTxt(real), `<span class="mut">${won} من ${sells.length} عملية بيع كسبت</span>`)}
+    ${kpi('الإجمالي', gainTxt(tpl + real), '<span class="mut">من غير عمولات</span>')}</div>`;
+  let body = '';
+  if (mineView === 'now') {
+    body = rows.length ? `${bad.length || avoid.length ? `<div class="err">${bad.length ? `<b>${bad.map(r => esc(r.sym)).join('، ')}</b>: مش متوافق شرعياً أو مش مفحوص. ` : ''}${avoid.length ? `<b>${avoid.map(r => esc(r.sym)).join('، ')}</b>: توصيته «تجنب».` : ''}</div>` : ''}
+    <div class="card scroll"><table class="tbl"><thead><tr><th>السهم</th><th>الكمية</th><th>متوسط الشراء</th><th>السعر</th><th>القيمة</th><th>الوزن</th><th>المكسب</th><th>اليوم</th><th>الترتيب</th><th>التوصية</th><th>الحكم الشرعي</th><th></th></tr></thead><tbody>
+    ${rows.map(r => { const sg = r.s ? signal(r.s) : null; return `<tr class="row" ${r.s ? `onclick="openDrawer('${r.s.symbol}')"` : ''}>
+      <td><div class="sym">${esc(r.sym)}${r.manual ? ' <span class="pill p-n" title="من الإضافة اليدوية في نسب التطهير">يدوي</span>' : ''}</div><div class="nm">${esc(r.name)}${r.first ? ` · من ${esc(r.first)}` : ''}</div></td>
+      <td>${qf(r.qty)}</td><td>${fmt(r.avg, r.avg < 10 ? 3 : 2)}</td><td>${r.s ? srPrice(r.s) : r.price != null ? fmt(r.price, r.price < 10 ? 3 : 2) : '—'}</td>
+      <td>${money(r.value)}</td><td>${tv && r.value != null ? fmt(r.value / tv * 100, 1) + '%' : '—'}</td>
+      <td>${gainTxt(r.pl)}<div class="chg">${pct(r.plPct, 1)}</div></td><td>${pct(r.chg, 2)}</td>
+      <td>${r.s ? `<span class="rk">#${r.s.rank}</span>` : '<span class="mut">—</span>'}</td><td>${sg ? `<span class="pill p-${sg[0]}">${sg[1]}</span>` : '<span class="mut">مش في التحليل</span>'}</td>
+      <td><span class="${vc(r.verdict)}">${verdictAr[r.verdict] || esc(r.verdict)}</span>${vc(r.verdict) === 'neg' ? ' ⚠' : ''}</td>
+      <td>${symOk(r.sym) && !r.manual ? `<button class="btn" style="padding:2px 10px" onclick="event.stopPropagation();prefillTrade('sell','${r.sym}')">بعت</button>` : ''}</td></tr>`; }).join('')}
+    <tr class="totrow"><td colspan="4"><b>الإجمالي</b></td><td><b>${money(tv)}</b></td><td></td><td><b>${gainTxt(tpl)}</b></td><td>${gainTxt(ttoday)}</td><td colspan="4"></td></tr></tbody></table></div>`
+    : '<div class="card empty">مفيش أسهم معاك دلوقتي.</div>';
+  } else if (mineView === 'log') {
+    const q = mineQ.trim().toLowerCase(), L = ops.filter(o => (!mineSide || o.side === mineSide) && (!q || o.sym.toLowerCase().includes(q) || stockName(o.sym).toLowerCase().includes(q)));
+    const g = L.filter(o => o.side === 'sell').reduce((a, o) => a + o.gain, 0);
+    body = `<div class="filters" style="position:static;padding:0 0 10px"><input type="search" id="mQ" placeholder="ابحث بالرمز أو الاسم..." value="${esc(mineQ)}" oninput="mineQ=this.value;const p=this.selectionStart;render();const i=$('#mQ');i.focus();i.setSelectionRange(p,p)">
+      <select onchange="mineSide=this.value;render()"><option value="">البيع والشراء</option><option value="buy" ${mineSide === 'buy' ? 'selected' : ''}>الشراء بس</option><option value="sell" ${mineSide === 'sell' ? 'selected' : ''}>البيع بس</option></select>
+      <span class="note">${L.length} عملية${mineSide === 'buy' ? '' : ` · مكسب البيع المعروض ${gainTxt(g)}`}</span></div>
+    ${active.length ? `<div class="card box" style="margin-bottom:12px"><h4>العمليات اللي سجلتها بنفسك</h4>${[...active].reverse().map(t => `<div class="chk" style="grid-template-columns:auto 1fr auto"><span class="pill ${t.side === 'buy' ? 'p-b' : 'p-a'}">${t.side === 'buy' ? 'شراء' : 'بيع'}</span><span><b>${esc(t.sym)}</b> ${qf(t.qty)} × ${fmt(t.price, t.price < 10 ? 3 : 2)} <span class="mut">${esc(t.date)}</span></span><button class="btn" style="padding:1px 8px" title="مسح العملية" onclick="delTrade(${+t.id})">✕</button></div>`).join('')}</div>` : ''}
+    ${L.length ? `<div class="card scroll" style="max-height:75vh"><table class="tbl"><thead><tr><th>السهم</th><th>التاريخ</th><th>العملية</th><th>الكمية</th><th>السعر</th><th>القيمة</th><th>مكسب البيع</th></tr></thead><tbody>${L.map(o => opRow(o, true)).join('')}</tbody></table></div>` : '<div class="card empty">مفيش عمليات مطابقة.</div>'}`;
+  } else {
+    const m = {}; ops.forEach(o => { const g = m[o.sym] ||= { sym: o.sym, bv: 0, sv: 0, nb: 0, ns: 0, win: 0, real: 0 }; if (o.side === 'buy') { g.bv += o.qty * o.price; g.nb++; } else { g.sv += o.qty * o.price; g.ns++; g.real += o.gain; if (o.gain > 0) g.win++; } });
+    const L = Object.values(m).map(g => { const r = rows.find(x => x.sym === g.sym); return { ...g, held: r?.qty || 0, un: r ? r.pl : 0, tot: g.real + (r?.pl || 0) }; }).sort((a, b) => b.tot - a.tot);
+    body = L.length ? `<div class="card scroll"><table class="tbl"><thead><tr><th>السهم</th><th>اشتريت بـ</th><th>بعت بـ</th><th>بيع كسبان</th><th>معاك دلوقتي</th><th>مكسب اللي بعته</th><th>مكسب اللي معاك</th><th>الإجمالي</th></tr></thead><tbody>
+    ${L.map(g => `<tr class="row" onclick="mineQ=this.dataset.s;mineSide='';mineView='log';render()" data-s="${esc(g.sym)}"><td><div class="sym">${esc(g.sym)}</div><div class="nm">${esc(stockName(g.sym))}</div></td><td>${money(g.bv)}<div class="nm">${g.nb} مرة</div></td><td>${g.ns ? `${money(g.sv)}<div class="nm">${g.ns} مرة</div>` : '—'}</td><td>${g.ns ? `${g.win} من ${g.ns}` : '—'}</td><td>${g.held ? qf(g.held) : '—'}</td><td>${g.ns ? gainTxt(g.real) : '—'}</td><td>${g.held ? gainTxt(g.un) : '—'}</td><td><b>${gainTxt(g.tot)}</b></td></tr>`).join('')}
+    </tbody></table></div><p class="note">دوس على أي سهم عشان تشوف كل عملياته.</p>` : '<div class="card empty">لسه مفيش عمليات.</div>';
+  }
+  $('#view').innerHTML = head + kpis + body + '<p class="note">المكسب محسوب من غير عمولات ولا توزيعات، وعلى أساس إن الأقدم شراءً بيتباع الأول. سعر الأسهم اللي معاك من آخر تحديث.</p>';
 }
 
 // ---------- الترتيب الفني (v3.3): ترند + قرب من الدعم + هدوء ----------
@@ -878,6 +999,7 @@ function openDrawer(sym){
       <p class="note" style="margin:8px 0 4px">للمعلومة بس، مش داخلين في الدرجة${s.rankOld ? ` · ترتيبه بالنسب القديمة #${s.rankOld}` : ''}:</p>${sbar('الجودة',s.scores.quality)}${sbar('السيولة',s.scores.liquidity)}</div>
     ${momBox(s.momentum)}
     ${shortBox(s.short)}
+    ${myTradesBox(s.symbol)}
     <div class="box"><h4>القيمة العادلة <span class="mut" style="font-weight:400">— السهم العربي</span></h4>${f ? `<div class="kv">
       <span>القيمة العادلة</span><b>${fmt(f.value,2)} ${pct(f.upside)}</b>
       <span>التصنيف</span><span>${esc(f.cls||'—')}</span>
@@ -929,7 +1051,7 @@ function reloadData(){
   const old = document.getElementById('dataScript'); if (old) old.remove();
   const sc = document.createElement('script'); sc.id = 'dataScript'; sc.charset = 'utf-8';
   // في تبويب نسب التطهير ما نعيدش رسم الصفحة عشان ما نمسحش اللي بتكتبه في الفورم
-  const done = () => { if (tab === 'purif' && D && document.querySelector('#hSym')) { D = window.EGX_DATA || D; return; } render(); };
+  const done = () => { if (D && ((tab === 'purif' && document.querySelector('#hSym')) || (tab === 'mine' && ['#tSym','#tQty','#tPrice'].some(q => document.querySelector(q)?.value)))) { D = window.EGX_DATA || D; return; } render(); };
   sc.src = 'data.js?t=' + Date.now(); sc.onload = done; sc.onerror = done;
   document.body.appendChild(sc);
 }
