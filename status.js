@@ -1,1 +1,1 @@
-window.EGX_STATUS = {"running":false,"mode":"full","pct":100,"msg":"تم: 124 سهم مرتب","startedAt":"2026-12-30T19:34:55","at":"2026-12-30T19:44:51","error":null};
+window.EGX_STATUS = {"running":false,"mode":"full","pct":100,"msg":"تم: 124 سهم مرتب","startedAt":"2026-12-31T19:48:12","at":"2026-12-31T19:59:24","error":null};
